@@ -215,8 +215,21 @@ const __initAdminApp = () => {
     }
   };
 
+  const normalizeBrandSrc = (rawSrc) => {
+    if (!rawSrc || typeof rawSrc !== "string") return "";
+    let s = rawSrc.trim();
+    if (!s) return "";
+    if (/^\/(data:|blob:|https?:)/i.test(s)) {
+      s = s.slice(1);
+    }
+    if (s.startsWith("/") || s.startsWith("//") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
+      return s;
+    }
+    return `/${s}`;
+  };
+
   // Helper to persist brands list & sync with BetroDB / MongoDB / Live Website
-  const saveAdminBrands = (brandsList, deletedIds = null) => {
+  const saveAdminBrands = async (brandsList, deletedIds = null) => {
     try {
       localStorage.setItem("betro_brands", JSON.stringify(brandsList));
       if (deletedIds && Array.isArray(deletedIds)) {
@@ -235,7 +248,7 @@ const __initAdminApp = () => {
           if (raw) currentDeleted = JSON.parse(raw);
         } catch (e) { }
       }
-      window.BetroDB.saveBrandLogos(brandsList, currentDeleted || []);
+      return await window.BetroDB.saveBrandLogos(brandsList, currentDeleted || []);
     } else {
       // Event broadcast fallback
       try {
@@ -245,6 +258,7 @@ const __initAdminApp = () => {
           ch.postMessage({ type: "brands_updated", count: brandsList.length, timestamp: Date.now() });
         }
       } catch (e) { }
+      return { success: true };
     }
   };
 
@@ -301,7 +315,7 @@ const __initAdminApp = () => {
         </div>
 
         <div class="brand-card-preview-area" title="Click to view full preview">
-          <img src="${b.src}" alt="${brandTitle}" class="brand-card-img" ${b.style ? `style="${b.style}"` : ''} onerror="this.src='/images/logo.png'">
+          <img src="${normalizeBrandSrc(b.src || b.fallbackSrc)}" alt="${brandTitle}" class="brand-card-img" ${b.style ? `style="${b.style}"` : ''} onerror="this.src='/images/logo.png'">
         </div>
 
         <div class="brand-card-info">
@@ -495,12 +509,14 @@ const __initAdminApp = () => {
   const brandVisibleCheck = document.getElementById("brand-visible-check");
   const brandMakeFirstCheck = document.getElementById("brand-make-first-check");
   let brandPendingDataUrl = "";
+  let brandPendingFile = null;
 
   const openAddBrandModal = () => {
     if (!brandForm) return;
     brandForm.reset();
     brandEditIdInput.value = "";
     brandPendingDataUrl = "";
+    brandPendingFile = null;
     brandModalTitle.innerHTML = '<i class="ri-add-circle-line" style="color: #4ab96c;"></i> Add Brand Logo';
     brandFileGroup.classList.remove("hidden");
     brandUrlGroup.classList.add("hidden");
@@ -525,16 +541,18 @@ const __initAdminApp = () => {
     brandVisibleCheck.checked = item.visible !== false;
     brandMakeFirstCheck.checked = list.indexOf(item) === 0;
 
-    brandPendingDataUrl = item.src;
-    brandImagePreview.src = item.src;
+    const normalizedSrc = normalizeBrandSrc(item.src || item.fallbackSrc);
+    brandPendingDataUrl = normalizedSrc;
+    brandPendingFile = null;
+    brandImagePreview.src = normalizedSrc;
     brandPreviewContainer.style.display = "block";
 
-    if (item.src && (item.src.startsWith("http://") || item.src.startsWith("https://"))) {
+    if (normalizedSrc && (normalizedSrc.startsWith("http://") || normalizedSrc.startsWith("https://"))) {
       const urlRadio = document.querySelector('input[name="brand-img-source"][value="url"]');
       if (urlRadio) urlRadio.checked = true;
       brandFileGroup.classList.add("hidden");
       brandUrlGroup.classList.remove("hidden");
-      brandUrlInput.value = item.src;
+      brandUrlInput.value = normalizedSrc;
     } else {
       const fileRadio = document.querySelector('input[name="brand-img-source"][value="file"]');
       if (fileRadio) fileRadio.checked = true;
@@ -550,6 +568,7 @@ const __initAdminApp = () => {
     if (!file) return;
     try {
       const opt = await optimizeImageFile(file);
+      brandPendingFile = file;
       brandPendingDataUrl = opt.dataUrl;
       brandImagePreview.src = opt.dataUrl;
       brandPreviewContainer.style.display = "block";
@@ -628,12 +647,34 @@ const __initAdminApp = () => {
       let finalSrc = "";
       if (source === "file") {
         finalSrc = brandPendingDataUrl;
-        if (!finalSrc) {
+        if (!finalSrc && !brandPendingFile) {
           showAdminToast("Please select or drop a logo image file.", "error");
           return;
         }
+        if (brandPendingFile && window.BetroDB && typeof BetroDB.uploadMedia === "function") {
+          const submitBtn = brandForm.querySelector('button[type="submit"]');
+          const prevHtml = submitBtn ? submitBtn.innerHTML : "";
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Uploading...';
+          }
+          try {
+            const uploaded = await BetroDB.uploadMedia(brandPendingFile, "brands");
+            if (uploaded && uploaded.url) {
+              finalSrc = uploaded.url;
+            }
+          } catch (uploadErr) {
+            console.warn("[Admin] Brand cloud upload fallback to data URL:", uploadErr);
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = prevHtml;
+            }
+          }
+        }
+        finalSrc = normalizeBrandSrc(finalSrc);
       } else {
-        finalSrc = brandUrlInput.value.trim();
+        finalSrc = normalizeBrandSrc(brandUrlInput.value);
         if (!finalSrc) {
           showAdminToast("Please enter a valid image URL.", "error");
           return;
@@ -656,6 +697,7 @@ const __initAdminApp = () => {
           list[idx].companyName = name;
           list[idx].companyId = slug;
           list[idx].src = finalSrc;
+          list[idx].fallbackSrc = finalSrc;
           list[idx].style = style;
           list[idx].visible = visible;
 
@@ -664,7 +706,6 @@ const __initAdminApp = () => {
             list.unshift(moved);
           }
         }
-        showAdminToast(`Updated brand "${name}" successfully!`, "success");
       } else {
         // Add new brand
         const newBrand = {
@@ -673,6 +714,7 @@ const __initAdminApp = () => {
           companyName: name,
           companyId: slug,
           src: finalSrc,
+          fallbackSrc: finalSrc,
           style,
           visible,
           order: 1
@@ -683,14 +725,21 @@ const __initAdminApp = () => {
         } else {
           list.push(newBrand);
         }
-        showAdminToast(`Brand "${name}" added successfully and synced!`, "success");
       }
 
       list.forEach((b, i) => b.order = i + 1);
 
-      saveAdminBrands(list);
+      const saveRes = await saveAdminBrands(list);
       brandModal.classList.add("hidden");
       renderAdminBrands();
+      if (saveRes && saveRes.success === false) {
+        showAdminToast("Saved locally, but cloud sync failed: " + (saveRes.error || "Unknown error"), "error");
+      } else {
+        showAdminToast(
+          editId ? `Updated brand "${name}" successfully!` : `Brand "${name}" added successfully and synced!`,
+          "success"
+        );
+      }
     });
   }
 
@@ -820,30 +869,48 @@ const __initAdminApp = () => {
       const currentList = getAdminBrands();
       const count = batchSelectedFiles.length;
 
-      batchSelectedFiles.forEach((item, i) => {
+      for (let i = 0; i < batchSelectedFiles.length; i++) {
+        const item = batchSelectedFiles[i];
         const brandName = item.name.trim() || `Partner Brand ${currentList.length + i + 1}`;
         const slug = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        let finalSrc = item.dataUrl;
+        if (item.file && window.BetroDB && typeof BetroDB.uploadMedia === "function") {
+          try {
+            const uploaded = await BetroDB.uploadMedia(item.file, "brands");
+            if (uploaded && uploaded.url) {
+              finalSrc = uploaded.url;
+            }
+          } catch (uploadErr) {
+            console.warn("[Admin] Batch brand cloud upload fallback:", uploadErr);
+          }
+        }
+        finalSrc = normalizeBrandSrc(finalSrc);
         const newBrand = {
           id: `brand-${Date.now()}-${i}-${Math.floor(Math.random() * 1000)}`,
           name: brandName,
           companyName: brandName,
           companyId: slug,
-          src: item.dataUrl,
+          src: finalSrc,
+          fallbackSrc: finalSrc,
           style: "",
           visible: true,
           order: currentList.length + i + 1
         };
         currentList.push(newBrand);
-      });
+      }
 
       currentList.forEach((b, i) => b.order = i + 1);
 
-      saveAdminBrands(currentList);
+      const saveRes = await saveAdminBrands(currentList);
       batchConfirmBtn.disabled = false;
       batchConfirmBtn.innerHTML = '<i class="ri-check-line"></i> Upload All Logos';
       if (batchModal) batchModal.classList.add("hidden");
       renderAdminBrands();
-      showAdminToast(`Successfully added ${count} new brand logo${count > 1 ? 's' : ''}!`, "success");
+      if (saveRes && saveRes.success === false) {
+        showAdminToast("Uploaded logos locally, but cloud sync failed: " + (saveRes.error || "Unknown error"), "error");
+      } else {
+        showAdminToast(`Successfully added ${count} new brand logo${count > 1 ? 's' : ''}!`, "success");
+      }
     });
   }
 
@@ -861,9 +928,10 @@ const __initAdminApp = () => {
     if (!item) return;
 
     const brandName = item.name || item.companyName || "Brand Logo";
+    const previewSrc = normalizeBrandSrc(item.src || item.fallbackSrc);
     if (previewTitle) previewTitle.textContent = `Preview: ${brandName}`;
-    if (previewDarkImg) previewDarkImg.src = item.src;
-    if (previewLightImg) previewLightImg.src = item.src;
+    if (previewDarkImg) previewDarkImg.src = previewSrc;
+    if (previewLightImg) previewLightImg.src = previewSrc;
 
     if (item.style) {
       if (previewDarkImg) previewDarkImg.setAttribute("style", item.style);

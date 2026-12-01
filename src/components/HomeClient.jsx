@@ -128,6 +128,37 @@ export default function HomeClient({ initialBrands = [] }) {
     }
   };
 
+  const resolveBrandImageSrc = (rawSrc) => {
+    if (!rawSrc || typeof rawSrc !== "string") return "";
+    let s = rawSrc.trim();
+    if (!s) return "";
+    if (/^\/(data:|blob:|https?:)/i.test(s)) {
+      s = s.slice(1);
+    }
+    if (s.startsWith("/") || s.startsWith("//") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
+      return s;
+    }
+    return `/${s}`;
+  };
+
+  const parseBrandStyle = (styleStr) => {
+    if (!styleStr || typeof styleStr !== "string") return undefined;
+    const styleObj = {};
+    styleStr.split(";").forEach((decl) => {
+      const colonIdx = decl.indexOf(":");
+      if (colonIdx === -1) return;
+      const prop = decl
+        .slice(0, colonIdx)
+        .trim()
+        .replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+      const val = decl.slice(colonIdx + 1).trim();
+      if (prop && val) {
+        styleObj[prop] = val;
+      }
+    });
+    return Object.keys(styleObj).length > 0 ? styleObj : undefined;
+  };
+
   const handleHomeContactSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
@@ -634,10 +665,8 @@ export default function HomeClient({ initialBrands = [] }) {
           <div className="brands-marquee-container">
             <div className="brands-marquee-track" id="brands-marquee-track">
               {brands.map((b) => {
-                const imgSrc =
-                  b.src && !b.src.startsWith("/") && !b.src.startsWith("http")
-                    ? `/${b.src}`
-                    : b.src;
+                const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
+                const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
                 const companySlug = b.companyId || b.company_id || "independent";
                 return (
                   <div
@@ -651,13 +680,19 @@ export default function HomeClient({ initialBrands = [] }) {
                       src={imgSrc}
                       alt={b.name || b.companyName || "Brand Logo"}
                       className="brand-logo-img"
-                      style={
-                        b.style && b.style.includes("40%")
-                          ? { width: "40%" }
-                          : undefined
-                      }
+                      style={parseBrandStyle(b.style)}
                       loading="lazy"
                       decoding="async"
+                      onError={(e) => {
+                        if (
+                          fallbackSrc &&
+                          fallbackSrc !== imgSrc &&
+                          e.currentTarget.dataset.fallbackApplied !== "1"
+                        ) {
+                          e.currentTarget.dataset.fallbackApplied = "1";
+                          e.currentTarget.src = fallbackSrc;
+                        }
+                      }}
                     />
                   </div>
                 );

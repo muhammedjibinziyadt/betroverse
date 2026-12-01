@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
 import { getMediaById } from "@/lib/db";
 
+function resolveMimeType(asset, rawId) {
+  const stored = (asset?.mimeType || "").trim().toLowerCase();
+  if (stored && stored !== "application/octet-stream") {
+    return stored;
+  }
+  const ref = (asset?.filename || rawId || "").split("?")[0].toLowerCase();
+  if (ref.endsWith(".svg")) return "image/svg+xml";
+  if (ref.endsWith(".webp")) return "image/webp";
+  if (ref.endsWith(".jpg") || ref.endsWith(".jpeg")) return "image/jpeg";
+  if (ref.endsWith(".gif")) return "image/gif";
+  if (ref.endsWith(".png")) return "image/png";
+  if (ref.endsWith(".pdf")) return "application/pdf";
+  return "image/png";
+}
+
 export async function GET(req, context) {
   try {
     const params = await context.params;
@@ -18,11 +33,12 @@ export async function GET(req, context) {
       return new NextResponse("Not Found", { status: 404 });
     }
 
-    const buffer = Buffer.from(asset.base64Data, "base64");
+    const rawBase64 = asset.base64Data.replace(/^data:[^;]+;base64,/, "");
+    const buffer = Buffer.from(rawBase64, "base64");
     return new NextResponse(buffer, {
       status: 200,
       headers: {
-        "Content-Type": asset.mimeType || "image/png",
+        "Content-Type": resolveMimeType(asset, rawId),
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });

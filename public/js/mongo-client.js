@@ -271,7 +271,14 @@
       }
     },
 
-    async uploadMedia(file, folder = "general", onProgress = null) {
+    async uploadMedia(file, folderOrOpts = "general", onProgressArg = null) {
+      const opts =
+        folderOrOpts && typeof folderOrOpts === "object"
+          ? folderOrOpts
+          : { folder: folderOrOpts, onProgress: onProgressArg };
+      const folder = opts.folder || "general";
+      const onProgress = opts.onProgress || onProgressArg;
+
       if (onProgress) {
         onProgress({ status: "uploading", pct: 10, text: "Preparing cloud upload..." });
       }
@@ -331,7 +338,11 @@
         });
 
         let finalUrl = cldResult.secure_url;
-        if (finalUrl.includes("/image/upload/") && !finalUrl.includes("f_auto")) {
+        if (
+          !finalUrl.split("?")[0].toLowerCase().endsWith(".svg") &&
+          finalUrl.includes("/image/upload/") &&
+          !finalUrl.includes("f_auto")
+        ) {
           finalUrl = finalUrl.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
         }
 

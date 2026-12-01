@@ -27,6 +27,8 @@ function getConfiguredCloudinary() {
 export function optimizeCloudinaryUrl(url) {
   if (!url || typeof url !== "string") return url;
   if (!url.includes("res.cloudinary.com")) return url;
+  const pathWithoutQuery = url.split("?")[0].toLowerCase();
+  if (pathWithoutQuery.endsWith(".svg")) return url;
   if (url.includes("/image/upload/") && !url.includes("f_auto")) {
     return url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
   }

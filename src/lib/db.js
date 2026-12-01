@@ -435,6 +435,7 @@ export async function saveAllBrands(brandsList) {
       await col.insertMany(cleaned);
     }
 
+    writeLocalCollection("brand_logos", cleaned);
     return cleaned;
   }
 
@@ -495,7 +496,14 @@ export async function getMediaById(idOrFilename) {
   return withMongoResilience(
     async (db) => {
       const asset = await db.collection("media_assets").findOne(
-        { $or: [{ id: clean }, { filename: clean }, { storage_path: clean }] },
+        {
+          $or: [
+            { id: clean },
+            { filename: clean },
+            { storage_path: clean },
+            { name: clean },
+          ],
+        },
         { projection: { _id: 0 } }
       );
       if (asset && !asset.cloudinaryUrl && asset.base64Data) {
