@@ -635,9 +635,13 @@ export default function HomeClient({ initialBrands = [] }) {
             <div className="brands-marquee-track" id="brands-marquee-track">
               {brands.map((b) => {
                 const imgSrc =
-                  b.src && !b.src.startsWith("/") && !b.src.startsWith("http")
-                    ? `/${b.src}`
-                    : b.src;
+                b.src &&
+                  !b.src.startsWith("/") &&
+                  !b.src.startsWith("http") &&
+                  !b.src.startsWith("data:") &&
+                  !b.src.startsWith("blob:")
+                  ? `/${b.src}`
+                  : b.src;
                 const companySlug = b.companyId || b.company_id || "independent";
                 return (
                   <div

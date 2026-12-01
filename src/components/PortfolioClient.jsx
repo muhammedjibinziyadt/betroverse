@@ -23,10 +23,10 @@ export default function PortfolioClient({ initialProjects = [] }) {
     handleScroll();
 
     // Sync latest from MongoDB API
-    fetch("/api/portfolio?includeDrafts=false")
+    fetch("/api/portfolio?includeDrafts=false", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data && Array.isArray(data.projects) && data.projects.length > 0) {
+        if (data && Array.isArray(data.projects)) {
           setProjects(data.projects);
         }
       })
@@ -41,7 +41,7 @@ export default function PortfolioClient({ initialProjects = [] }) {
             e?.data?.type === "CASE_STUDY_UPDATED" ||
             e?.data?.type === "CASE_STUDY_DELETED"
           ) {
-            fetch("/api/portfolio?includeDrafts=false")
+            fetch("/api/portfolio?includeDrafts=false", { cache: "no-store" })
               .then((r) => (r.ok ? r.json() : null))
               .then((data) => {
                 if (data?.projects) setProjects(data.projects);

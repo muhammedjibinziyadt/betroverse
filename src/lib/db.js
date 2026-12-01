@@ -6,7 +6,10 @@ import {
   isMongoConfigured,
   markMongoNetworkFailure,
 } from "./mongodb";
-import { isCloudinaryConfigured } from "./cloudinary";
+import {
+  isCloudinaryConfigured,
+  uploadBufferToCloudinary,
+} from "./cloudinary";
 import { scheduleAutoCloudinarySync, getMediaSyncStats } from "./media-sync";
 import { hashPassword } from "./auth";
 import seedProjects from "../data/seed-projects.json";
@@ -201,6 +204,14 @@ async function ensureSeededLocal() {
 
 // ======================= PROJECTS =======================
 
+function getProjectSortValue(p) {
+  if (typeof p?.sort_order === "number") return p.sort_order;
+  if (typeof p?.sortOrder === "number") return p.sortOrder;
+  if (typeof p?.display_order === "number") return p.display_order;
+  if (typeof p?.displayOrder === "number") return p.displayOrder;
+  return 999999;
+}
+
 export async function getAllProjects({ includeDrafts = true } = {}) {
   return withMongoResilience(
     async (db) => {
@@ -211,6 +222,8 @@ export async function getAllProjects({ includeDrafts = true } = {}) {
         .find({}, { projection: { _id: 0 } })
         .sort({ sort_order: 1 })
         .toArray();
+
+      all.sort((a, b) => getProjectSortValue(a) - getProjectSortValue(b));
 
       if (all.length > 0) {
         writeLocalCollection("portfolio_projects", all);
@@ -230,7 +243,7 @@ export async function getAllProjects({ includeDrafts = true } = {}) {
         list = list.filter((p) => (p.status || "published") !== "draft");
       }
 
-      return list.sort((a, b) => (a.sort_order ?? 999) - (b.sort_order ?? 999));
+      return list.sort((a, b) => getProjectSortValue(a) - getProjectSortValue(b));
     }
   );
 }
@@ -270,13 +283,31 @@ export async function upsertProject(projectData) {
   if (db) {
     await ensureSeededMongo(db);
 
-    await db
-      .collection("portfolio_projects")
-      .updateOne(
+    const col = db.collection("portfolio_projects");
+    if (typeof clean.sort_order !== "number") {
+      const existingDoc = await col.findOne(
         { id: clean.id },
-        { $set: clean },
-        { upsert: true }
+        { projection: { sort_order: 1, sortOrder: 1 } }
       );
+      if (existingDoc && typeof existingDoc.sort_order === "number") {
+        clean.sort_order = existingDoc.sort_order;
+      } else {
+        clean.sort_order = await col.countDocuments();
+      }
+    }
+    clean.sortOrder = clean.sort_order;
+    clean.display_order = clean.sort_order;
+    clean.displayOrder = clean.sort_order;
+
+    await col.updateOne(
+      { id: clean.id },
+      { $set: clean },
+      { upsert: true }
+    );
+
+    const refreshed = await col.find({}, { projection: { _id: 0 } }).toArray();
+    refreshed.sort((a, b) => getProjectSortValue(a) - getProjectSortValue(b));
+    if (refreshed.length > 0) writeLocalCollection("portfolio_projects", refreshed);
 
     return clean;
   }
@@ -351,11 +382,19 @@ export async function updateProjectsOrder(orderedIds) {
       },
     }));
 
+    let modifiedCount = 0;
+    let matchedCount = 0;
     if (ops.length > 0) {
-      await col.bulkWrite(ops);
+      const bw = await col.bulkWrite(ops);
+      modifiedCount = bw.modifiedCount || 0;
+      matchedCount = bw.matchedCount || 0;
     }
 
-    return { success: true };
+    const refreshed = await col.find({}, { projection: { _id: 0 } }).toArray();
+    refreshed.sort((a, b) => getProjectSortValue(a) - getProjectSortValue(b));
+    if (refreshed.length > 0) writeLocalCollection("portfolio_projects", refreshed);
+
+    return { success: true, matchedCount, modifiedCount };
   }
 
   await ensureSeededLocal();
@@ -414,15 +453,44 @@ export async function getAllBrands() {
 }
 
 export async function saveAllBrands(brandsList) {
-  const cleaned = brandsList.map((b, i) => {
-    const copy = { ...b };
-    delete copy._id;
+    const cleaned = await Promise.all(
+      brandsList.map(async (b, i) => {
+        const copy = { ...b };
+        delete copy._id;
 
-    copy.order =
-      typeof copy.order === "number" ? copy.order : i + 1;
+        copy.order = typeof copy.order === "number" ? copy.order : i + 1;
+
+    if (
+      isCloudinaryConfigured() &&
+      typeof copy.src === "string" &&
+      copy.src.startsWith("data:image/") &&
+      copy.src.includes(";base64,")
+    ) {
+      try {
+        const [metaPart, b64] = copy.src.split(";base64,");
+        const mime = metaPart.replace("data:", "");
+        const ext = mime.split("/")[1]?.split("+")[0] || "png";
+        const slugName = (copy.companyId || copy.name || `brand-${i}`)
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]/g, "-");
+        const uploaded = await uploadBufferToCloudinary(
+          Buffer.from(b64, "base64"),
+          {
+            folder: "logos",
+            filename: `${slugName}.${ext}`,
+            resourceType: "image",
+          }
+        );
+        copy.src = uploaded.url;
+        copy.fallbackSrc = uploaded.url;
+      } catch (err) {
+        console.warn("[saveAllBrands] Cloudinary auto-upload skipped:", err?.message);
+      }
+    }
 
     return copy;
-  });
+  })
+  );
 
   const db = await getDatabase();
 

@@ -6,12 +6,21 @@ import {
   updateProjectsOrder,
 } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
     const includeDrafts = searchParams.get("includeDrafts") === "true";
     const projects = await getAllProjects({ includeDrafts });
-    return NextResponse.json({ projects, count: projects.length });
+    return NextResponse.json(
+      { projects, count: projects.length },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+        },
+      }
+    );
   } catch (err) {
     console.error("[API /portfolio GET] Error:", err);
     return NextResponse.json(
@@ -46,17 +55,24 @@ export async function PUT(req) {
   }
   try {
     const body = await req.json();
-    if (Array.isArray(body.orderedIds)) {
-      await updateProjectsOrder(body.orderedIds);
-      return NextResponse.json({ success: true });
+    const ids = Array.isArray(body.orderedIds)
+      ? body.orderedIds.filter(Boolean)
+      : Array.isArray(body.projects)
+      ? body.projects.map((p) => p.id).filter(Boolean)
+      : null;
+
+    if (!ids || ids.length === 0) {
+      return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
-    if (Array.isArray(body.projects)) {
-      const ids = body.projects.map((p) => p.id).filter(Boolean);
-      await updateProjectsOrder(ids);
-      return NextResponse.json({ success: true });
-    }
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+
+    const result = await updateProjectsOrder(ids);
+    return NextResponse.json({
+      success: true,
+      orderedIds: ids,
+      ...result,
+    });
   } catch (err) {
+    console.error("[API /portfolio PUT] Error:", err);
     return NextResponse.json(
       { error: err.message || "Failed to update project order" },
       { status: 500 }

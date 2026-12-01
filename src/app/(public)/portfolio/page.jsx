@@ -2,6 +2,7 @@ import { getAllProjects } from "@/lib/db";
 import PortfolioClient from "@/components/PortfolioClient";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata = {
   title: "Portfolio | Betroverse",

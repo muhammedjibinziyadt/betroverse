@@ -133,10 +133,32 @@
     async getCaseStudies(options = {}) {
       const includeDrafts = options.includeDrafts !== false;
       try {
-        const res = await fetch(`/api/portfolio?includeDrafts=${includeDrafts}`);
+        const res = await fetch(
+          `/api/portfolio?includeDrafts=${includeDrafts}&t=${Date.now()}`,
+          { cache: "no-store" }
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const projects = Array.isArray(data.projects) ? data.projects : [];
+        projects.sort((a, b) => {
+          const oa =
+            typeof a.sort_order === "number"
+              ? a.sort_order
+              : typeof a.sortOrder === "number"
+              ? a.sortOrder
+              : typeof a.display_order === "number"
+              ? a.display_order
+              : 999999;
+          const ob =
+            typeof b.sort_order === "number"
+              ? b.sort_order
+              : typeof b.sortOrder === "number"
+              ? b.sortOrder
+              : typeof b.display_order === "number"
+              ? b.display_order
+              : 999999;
+          return oa - ob;
+        });
         safeStorage.set("betro_casestudies", projects);
         safeStorage.set("betro_casestudies_cache", projects);
         return projects;
@@ -195,6 +217,10 @@
       }
       this.broadcastChange("CASE_STUDY_UPDATED", { orderedIds });
       return { success: true };
+    },
+
+    async reorderCaseStudies(orderedList) {
+      return this.updateCaseStudiesOrder(orderedList);
     },
 
     // ==================== BRAND LOGOS ====================
@@ -271,7 +297,15 @@
       }
     },
 
-    async uploadMedia(file, folder = "general", onProgress = null) {
+    async uploadMedia(file, folderOrOptions = "general", onProgressCb = null) {
+      let folder = "general";
+      let onProgress = onProgressCb;
+      if (folderOrOptions && typeof folderOrOptions === "object") {
+        folder = folderOrOptions.folder || "general";
+        onProgress = onProgress || folderOrOptions.onProgress || null;
+      } else if (typeof folderOrOptions === "string" && folderOrOptions.trim()) {
+        folder = folderOrOptions.trim();
+      }
       if (onProgress) {
         onProgress({ status: "uploading", pct: 10, text: "Preparing cloud upload..." });
       }
