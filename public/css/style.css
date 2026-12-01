@@ -945,6 +945,92 @@ body.light-mode .mobile-nav-item {
   color: var(--text-dark);
 }
 
+/* Comprehensive Solutions (#services) Scroll & Hover Text Reveal Animations */
+#services .room__card.service-reveal-ready .room__card__details h4,
+#services .room__card.service-reveal-ready .room__card__details p {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: opacity, transform;
+}
+
+#services .room__card.service-reveal-ready .room__card__details p {
+  transform: translateY(22px);
+}
+
+#services .room__card.service-reveal-ready.service-card--revealed .room__card__details h4 {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-stagger, 0) * 70ms + 60ms),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-stagger, 0) * 70ms + 60ms),
+    color 0.28s ease;
+}
+
+#services .room__card.service-reveal-ready.service-card--revealed .room__card__details p {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-stagger, 0) * 70ms + 170ms),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--card-stagger, 0) * 70ms + 170ms),
+    color 0.28s ease;
+}
+
+#services .room__card__details h4 {
+  position: relative;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), color 0.28s ease;
+}
+
+#services .room__card__details h4::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary-color, #4ab96c), rgba(74, 185, 108, 0.15));
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+#services .room__card__details p {
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) 0.04s, color 0.28s ease 0.04s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #services .room__card.service-card--revealed:hover .room__card__details h4,
+  #services .room__card:not(.service-reveal-ready):hover .room__card__details h4 {
+    transform: translateY(-3px);
+    color: var(--primary-color, #4ab96c);
+    transition-delay: 0s;
+  }
+
+  #services .room__card:hover .room__card__details h4::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  #services .room__card.service-card--revealed:hover .room__card__details p,
+  #services .room__card:not(.service-reveal-ready):hover .room__card__details p {
+    transform: translateY(-2px);
+    color: #f3f4f6;
+    transition-delay: 0.04s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #services .room__card.service-reveal-ready .room__card__details h4,
+  #services .room__card.service-reveal-ready .room__card__details p {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  #services .room__card__details h4::after {
+    transition: none !important;
+  }
+}
+
 .section__container3 .btn-3,
 .room__container .btn-3 {
   margin: 3rem auto 0 auto;

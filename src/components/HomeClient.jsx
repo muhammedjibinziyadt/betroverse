@@ -66,6 +66,29 @@ export default function HomeClient({ initialBrands = [] }) {
     );
     sections.forEach((s) => observer.observe(s));
 
+    // Services (#services .room__card) staggered text reveal on viewport entry
+    let servicesObserver = null;
+    const serviceCards = Array.from(document.querySelectorAll("#services .room__card"));
+    if (serviceCards.length > 0 && "IntersectionObserver" in window) {
+      serviceCards.forEach((card, idx) => {
+        card.style.setProperty("--card-stagger", String(idx % 3));
+        card.classList.add("service-reveal-ready");
+      });
+
+      servicesObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("service-card--revealed");
+              servicesObserver?.unobserve(entry.target);
+            }
+          });
+        },
+        { root: null, rootMargin: "0px 0px -30px 0px", threshold: 0.12 }
+      );
+      serviceCards.forEach((card) => servicesObserver.observe(card));
+    }
+
     // BroadcastChannel sync
     let channel = null;
     if (typeof window !== "undefined" && "BroadcastChannel" in window) {
@@ -92,6 +115,7 @@ export default function HomeClient({ initialBrands = [] }) {
       clearTimeout(timer);
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
+      if (servicesObserver) servicesObserver.disconnect();
       if (channel) channel.close();
     };
   }, []);
