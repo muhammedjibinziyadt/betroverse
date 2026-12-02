@@ -10,6 +10,7 @@ import {
   trackEnquirySubmit,
   trackWhatsAppClick,
 } from "@/lib/gtag";
+import { attachInteractiveCardTilt } from "@/lib/cardTilt";
 
 export default function HomeClient({ initialBrands = [] }) {
   const router = useRouter();
@@ -88,11 +89,20 @@ export default function HomeClient({ initialBrands = [] }) {
       } catch { }
     }
 
+    const cleanupCardTilt = attachInteractiveCardTilt(
+      "#services .room__card, #process .process__card"
+    );
+
+    if (typeof window !== "undefined" && typeof window.ScrollReveal !== "undefined") {
+      initScrollReveal();
+    }
+
     return () => {
       clearTimeout(timer);
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
       if (channel) channel.close();
+      cleanupCardTilt();
     };
   }, []);
 
@@ -121,8 +131,22 @@ export default function HomeClient({ initialBrands = [] }) {
       sr.reveal(".header__btns", { ...opt, delay: 300 });
       sr.reveal(".about_left", { ...opt, delay: 150 });
       sr.reveal(".about_right ul li", { ...opt, interval: 80 });
-      sr.reveal(".room__card", { ...opt, interval: 80, delay: 100 });
-      sr.reveal(".process__card", { ...opt, interval: 80, delay: 100 });
+      const clearCardRevealStyles = (el) => {
+        el.style.transform = "";
+        el.style.transition = "";
+      };
+      sr.reveal(".room__card", {
+        ...opt,
+        interval: 80,
+        delay: 100,
+        afterReveal: clearCardRevealStyles,
+      });
+      sr.reveal(".process__card", {
+        ...opt,
+        interval: 80,
+        delay: 100,
+        afterReveal: clearCardRevealStyles,
+      });
       sr.reveal(".subscribe__content", { ...opt, delay: 150 });
       sr.reveal(".container .content3", { ...opt, delay: 150 });
     }
