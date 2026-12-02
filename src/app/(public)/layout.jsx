@@ -1,3 +1,5 @@
+import FloatingScrollNav from "@/components/FloatingScrollNav";
+
 export default function PublicLayout({ children }) {
   return (
     <>
@@ -8,6 +10,7 @@ export default function PublicLayout({ children }) {
         href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
       />
       {children}
+      <FloatingScrollNav />
     </>
   );
 }

@@ -1,0 +1,191 @@
+.navStack {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 950;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.scrollBtn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(74, 185, 108, 0.36);
+  background: rgba(16, 20, 29, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #4ab96c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(74, 185, 108, 0.18);
+  transition:
+    opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-width 0.22s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  outline: none;
+}
+
+.scrollBtn i {
+  font-size: 1.25rem;
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scrollBtn + .scrollBtn.isVisible {
+  margin-top: 10px;
+}
+
+.topBtn.isHidden + .bottomBtn.isVisible {
+  margin-top: 0;
+}
+
+.scrollBtn.isVisible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.scrollBtn.isHidden {
+  opacity: 0;
+  height: 0;
+  margin: 0;
+  border-width: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.82);
+}
+
+.scrollBtn:hover {
+  background: linear-gradient(135deg, #4ab96c 0%, #349d56 100%);
+  border-color: rgba(110, 224, 144, 0.8);
+  color: #ffffff;
+  transform: translateY(-3px) scale(1.06);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(74, 185, 108, 0.42);
+}
+
+.topBtn:hover i {
+  transform: translateY(-2px);
+}
+
+.bottomBtn:hover i {
+  transform: translateY(2px);
+}
+
+.scrollBtn:active {
+  transform: translateY(0) scale(0.93);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(74, 185, 108, 0.3);
+}
+
+.scrollBtn:focus-visible {
+  box-shadow:
+    0 0 0 3px rgba(74, 185, 108, 0.45),
+    0 12px 28px rgba(0, 0, 0, 0.4);
+}
+
+.progressRing {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.progressTrack {
+  fill: none;
+  stroke: rgba(74, 185, 108, 0.14);
+  stroke-width: 2;
+}
+
+.progressArc {
+  fill: none;
+  stroke: #4ab96c;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear, stroke 0.25s ease;
+}
+
+.topBtn:hover .progressArc {
+  stroke: #ffffff;
+}
+
+/* Light mode support */
+:global(body.light-mode) .scrollBtn {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(74, 185, 108, 0.45);
+  color: #2f9e52;
+  box-shadow:
+    0 10px 24px rgba(17, 24, 39, 0.12),
+    0 0 16px rgba(74, 185, 108, 0.18);
+}
+
+:global(body.light-mode) .scrollBtn:hover {
+  background: linear-gradient(135deg, #4ab96c 0%, #349d56 100%);
+  color: #ffffff;
+  border-color: #4ab96c;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .navStack {
+    right: 22px;
+    bottom: 22px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .navStack {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .scrollBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .scrollBtn i {
+    font-size: 1.2rem;
+  }
+
+  .scrollBtn + .scrollBtn.isVisible {
+    margin-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollBtn,
+  .scrollBtn i,
+  .progressArc {
+    transition: opacity 0.15s ease;
+  }
+
+  .scrollBtn:hover {
+    transform: none;
+  }
+}
