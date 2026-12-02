@@ -89,6 +89,175 @@ export default function HomeClient({ initialBrands = [] }) {
       serviceCards.forEach((card) => servicesObserver.observe(card));
     }
 
+    // Interactive 3D Tilt + Spring Wobble + Touch feedback ONLY for #services & #process cards
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const interactiveCards = Array.from(
+      document.querySelectorAll("#services .room__card, #process .process__card")
+    );
+    const cleanup3DCards = [];
+
+    interactiveCards.forEach((card) => {
+      let rx = 0, ry = 0, rz = 0, lift = 0, scale = 1;
+      let vx = 0, vy = 0, vz = 0, vLift = 0, vScale = 0;
+      let targetRx = 0, targetRy = 0, targetRz = 0, targetLift = 0, targetScale = 1;
+      let rafId = null;
+      let touchResetTimer = null;
+      let active = false;
+
+      const step = () => {
+        // Underdamped spring constants for natural tilt + subtle spring wobble
+        const stiffness = active ? 0.16 : 0.12;
+        const damping = active ? 0.72 : 0.76;
+
+        vx = (vx + (targetRx - rx) * stiffness) * damping;
+        vy = (vy + (targetRy - ry) * stiffness) * damping;
+        vz = (vz + (targetRz - rz) * stiffness) * damping;
+        vLift = (vLift + (targetLift - lift) * stiffness) * damping;
+        vScale = (vScale + (targetScale - scale) * stiffness) * damping;
+
+        rx += vx;
+        ry += vy;
+        rz += vz;
+        lift += vLift;
+        scale += vScale;
+
+        card.style.transform =
+          `perspective(950px) translate3d(0, ${lift.toFixed(2)}px, 0) ` +
+          `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) ` +
+          `rotateZ(${rz.toFixed(2)}deg) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+
+        const settled =
+          Math.abs(targetRx - rx) < 0.02 &&
+          Math.abs(targetRy - ry) < 0.02 &&
+          Math.abs(targetRz - rz) < 0.02 &&
+          Math.abs(targetLift - lift) < 0.04 &&
+          Math.abs(targetScale - scale) < 0.0005 &&
+          Math.abs(vx) < 0.02 &&
+          Math.abs(vy) < 0.02 &&
+          Math.abs(vz) < 0.02 &&
+          Math.abs(vLift) < 0.04 &&
+          Math.abs(vScale) < 0.0005;
+
+        if (settled) {
+          rafId = null;
+          if (!active) {
+            card.classList.remove("betro-3d-springing");
+            card.style.transform = "";
+          }
+          return;
+        }
+        rafId = window.requestAnimationFrame(step);
+      };
+
+      const startLoop = () => {
+        if (prefersReducedMotion) return;
+        card.classList.add("betro-3d-springing");
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(step);
+        }
+      };
+
+      const updateGlowFromClient = (clientX, clientY) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { nx: 0, ny: 0 };
+        const px = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const py = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+        card.style.setProperty("--glow-x", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--glow-y", `${(py * 100).toFixed(1)}%`);
+        return { nx: (px - 0.5) * 2, ny: (py - 0.5) * 2 };
+      };
+
+      const onPointerEnter = (e) => {
+        if (e.pointerType !== "mouse") return;
+        active = true;
+        card.classList.add("betro-3d-active");
+        if (prefersReducedMotion) return;
+        const { nx, ny } = updateGlowFromClient(e.clientX, e.clientY);
+        targetRx = -ny * 7.5;
+        targetRy = nx * 8.5;
+        targetRz = nx * 1.1;
+        targetLift = -6;
+        targetScale = 1.016;
+        // Subtle entry wobble impulse
+        vz += (nx >= 0 ? 1 : -1) * 0.45;
+        vx += -0.35;
+        startLoop();
+      };
+
+      const onPointerMove = (e) => {
+        if (e.pointerType !== "mouse" || !active) return;
+        if (prefersReducedMotion) return;
+        const { nx, ny } = updateGlowFromClient(e.clientX, e.clientY);
+        targetRx = -ny * 7.5;
+        targetRy = nx * 8.5;
+        targetRz = nx * 1.1;
+        targetLift = -6;
+        targetScale = 1.016;
+        startLoop();
+      };
+
+      const releaseCard = () => {
+        active = false;
+        card.classList.remove("betro-3d-active");
+        if (prefersReducedMotion) return;
+        targetRx = 0;
+        targetRy = 0;
+        targetRz = 0;
+        targetLift = 0;
+        targetScale = 1;
+        startLoop();
+      };
+
+      const onPointerLeave = (e) => {
+        if (e.pointerType !== "mouse") return;
+        releaseCard();
+      };
+
+      const onPointerDown = (e) => {
+        if (e.pointerType === "mouse") return;
+        if (touchResetTimer) clearTimeout(touchResetTimer);
+        active = true;
+        card.classList.add("betro-3d-active");
+        if (prefersReducedMotion) return;
+        const { nx, ny } = updateGlowFromClient(e.clientX, e.clientY);
+        targetRx = -ny * 5;
+        targetRy = nx * 5.5;
+        targetRz = nx * 0.8;
+        targetLift = -3;
+        targetScale = 0.988;
+        vz += (nx >= 0 ? 0.35 : -0.35);
+        startLoop();
+      };
+
+      const onTouchEnd = (e) => {
+        if (e.pointerType === "mouse") return;
+        if (touchResetTimer) clearTimeout(touchResetTimer);
+        touchResetTimer = setTimeout(releaseCard, 220);
+      };
+
+      card.addEventListener("pointerenter", onPointerEnter);
+      card.addEventListener("pointermove", onPointerMove);
+      card.addEventListener("pointerleave", onPointerLeave);
+      card.addEventListener("pointerdown", onPointerDown, { passive: true });
+      card.addEventListener("pointerup", onTouchEnd, { passive: true });
+      card.addEventListener("pointercancel", releaseCard, { passive: true });
+
+      cleanup3DCards.push(() => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        if (touchResetTimer) clearTimeout(touchResetTimer);
+        card.removeEventListener("pointerenter", onPointerEnter);
+        card.removeEventListener("pointermove", onPointerMove);
+        card.removeEventListener("pointerleave", onPointerLeave);
+        card.removeEventListener("pointerdown", onPointerDown);
+        card.removeEventListener("pointerup", onTouchEnd);
+        card.removeEventListener("pointercancel", releaseCard);
+        card.classList.remove("betro-3d-active", "betro-3d-springing");
+        card.style.transform = "";
+      });
+    });
+
     // BroadcastChannel sync
     let channel = null;
     if (typeof window !== "undefined" && "BroadcastChannel" in window) {
@@ -116,6 +285,7 @@ export default function HomeClient({ initialBrands = [] }) {
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
       if (servicesObserver) servicesObserver.disconnect();
+      cleanup3DCards.forEach((fn) => fn());
       if (channel) channel.close();
     };
   }, []);
@@ -145,8 +315,26 @@ export default function HomeClient({ initialBrands = [] }) {
       sr.reveal(".header__btns", { ...opt, delay: 300 });
       sr.reveal(".about_left", { ...opt, delay: 150 });
       sr.reveal(".about_right ul li", { ...opt, interval: 80 });
-      sr.reveal(".room__card", { ...opt, interval: 80, delay: 100 });
-      sr.reveal(".process__card", { ...opt, interval: 80, delay: 100 });
+      sr.reveal(".room__card", {
+        ...opt,
+        interval: 80,
+        delay: 100,
+        afterReveal: (el) => {
+          if (!el.classList.contains("betro-3d-springing")) {
+            el.style.transform = "";
+          }
+        },
+      });
+      sr.reveal(".process__card", {
+        ...opt,
+        interval: 80,
+        delay: 100,
+        afterReveal: (el) => {
+          if (!el.classList.contains("betro-3d-springing")) {
+            el.style.transform = "";
+          }
+        },
+      });
       sr.reveal(".subscribe__content", { ...opt, delay: 150 });
       sr.reveal(".container .content3", { ...opt, delay: 150 });
     }

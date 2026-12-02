@@ -1031,6 +1031,96 @@ body.light-mode .mobile-nav-item {
   }
 }
 
+/* Interactive 3D Tilt, Spring Wobble & Soft Emerald Border Glow (Scoped ONLY to #services & #process cards) */
+#services .room__card,
+#process .process__card {
+  position: relative;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  --glow-x: 50%;
+  --glow-y: 50%;
+}
+
+#services .room__card::before,
+#process .process__card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--glow-x) var(--glow-y),
+    rgba(74, 185, 108, 0.14),
+    rgba(74, 185, 108, 0.03) 45%,
+    transparent 75%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#services .room__card.betro-3d-active,
+#process .process__card.betro-3d-active {
+  z-index: 2;
+  border-color: rgba(74, 185, 108, 0.55) !important;
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(74, 185, 108, 0.24),
+    inset 0 0 0 1px rgba(74, 185, 108, 0.22);
+}
+
+#services .room__card.betro-3d-active::before,
+#process .process__card.betro-3d-active::before {
+  opacity: 1;
+}
+
+#services .room__card.betro-3d-springing,
+#process .process__card.betro-3d-springing {
+  will-change: transform;
+  transition:
+    border-color 0.28s ease,
+    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#services .room__card .room__card__image,
+#services .room__card .room__card__details,
+#process .process__card .process__icon,
+#process .process__card h4,
+#process .process__card p {
+  position: relative;
+  z-index: 2;
+}
+
+#process .process__card .process__num {
+  z-index: 2;
+}
+
+#process .process__card .process__icon {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+#process .process__card.betro-3d-active .process__icon {
+  transform: translateY(-2px) scale(1.06);
+  background-color: rgba(74, 185, 108, 0.18);
+  box-shadow: 0 0 16px rgba(74, 185, 108, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #services .room__card,
+  #process .process__card {
+    transform-style: flat;
+  }
+  #services .room__card::before,
+  #process .process__card::before {
+    display: none;
+  }
+  #services .room__card.betro-3d-springing,
+  #process .process__card.betro-3d-springing {
+    transform: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+}
+
 .section__container3 .btn-3,
 .room__container .btn-3 {
   margin: 3rem auto 0 auto;
