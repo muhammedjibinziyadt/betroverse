@@ -3438,3 +3438,57 @@ body.light-mode .faq__answer-inner {
   transform: rotate(45deg);
   color: var(--primary-color);
 }
+
+/* ==========================================================================
+   Services & Process Typewriter Animation
+   ========================================================================== */
+#services .tw-untyped,
+#process .tw-untyped {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+#services .tw-cursor,
+#process .tw-cursor {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 1em;
+  vertical-align: text-bottom;
+  pointer-events: none;
+}
+
+#services .tw-cursor::after,
+#process .tw-cursor::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0.08em;
+  bottom: 0.06em;
+  width: 2px;
+  background-color: var(--primary-color, #4ab96c);
+  border-radius: 1px;
+  animation: betroTwBlink 0.72s step-end infinite;
+}
+
+@keyframes betroTwBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #services .tw-untyped,
+  #process .tw-untyped {
+    visibility: visible;
+  }
+
+  #services .tw-cursor,
+  #process .tw-cursor {
+    display: none;
+  }
+}

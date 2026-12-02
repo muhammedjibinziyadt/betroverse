@@ -11,6 +11,7 @@ import {
   trackWhatsAppClick,
 } from "@/lib/gtag";
 import { attachInteractiveCardTilt } from "@/lib/cardTilt";
+import { attachSectionTypewriter } from "@/lib/sectionTypewriter";
 
 export default function HomeClient({ initialBrands = [] }) {
   const router = useRouter();
@@ -92,6 +93,7 @@ export default function HomeClient({ initialBrands = [] }) {
     const cleanupCardTilt = attachInteractiveCardTilt(
       "#services .room__card, #process .process__card"
     );
+    const cleanupSectionTypewriter = attachSectionTypewriter();
 
     if (typeof window !== "undefined" && typeof window.ScrollReveal !== "undefined") {
       initScrollReveal();
@@ -103,6 +105,7 @@ export default function HomeClient({ initialBrands = [] }) {
       observer.disconnect();
       if (channel) channel.close();
       cleanupCardTilt();
+      cleanupSectionTypewriter();
     };
   }, []);
 
