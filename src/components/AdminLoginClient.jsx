@@ -16,7 +16,7 @@ export default function AdminLoginClient() {
       if (savedTheme === "light") {
         document.documentElement.classList.add("light-mode");
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const handleSubmit = async (e) => {
@@ -47,7 +47,7 @@ export default function AdminLoginClient() {
           "betro_admin_email",
           data.user?.email || data.user?.username || username.trim()
         );
-      } catch {}
+      } catch { }
 
       router.push("/admin");
       router.refresh();
