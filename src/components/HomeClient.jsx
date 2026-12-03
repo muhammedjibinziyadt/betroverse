@@ -128,10 +128,6 @@ export default function HomeClient({ initialBrands = [] }) {
         mobile: true,
       };
       const sr = window.ScrollReveal();
-      sr.reveal("header.section__container h1", { ...opt, delay: 200, origin: "bottom" });
-      sr.reveal(".header__container h2", { ...opt, delay: 100, origin: "top" });
-      sr.reveal(".header__container p", { ...opt, delay: 250, origin: "bottom" });
-      sr.reveal(".header__btns", { ...opt, delay: 300 });
       sr.reveal(".about_left", { ...opt, delay: 150 });
       sr.reveal(".about_right ul li", { ...opt, interval: 80 });
       const clearCardRevealStyles = (el) => {
@@ -443,15 +439,20 @@ export default function HomeClient({ initialBrands = [] }) {
       {/* HERO / HOME */}
       <header className="section__container header__container hero-workspace" id="home">
         <div className="hero-bg-media" aria-hidden="true">
-          <img
-            src="/assets/hero-workspace.jpg"
-            alt=""
-            className="hero-workspace-img"
-            width="1024"
-            height="576"
-            fetchPriority="high"
-            decoding="async"
-          />
+          <div className="hero-lamp-stage">
+            <img
+              src="/assets/hero-workspace.jpg"
+              alt=""
+              className="hero-workspace-img"
+              width="1024"
+              height="576"
+              fetchPriority="high"
+              decoding="async"
+            />
+            <div className="hero-lamp-off-mask"></div>
+            <div className="hero-lamp-warm-glow"></div>
+            <div className="hero-lamp-spill"></div>
+          </div>
           <div className="hero-workspace-overlay"></div>
         </div>
 

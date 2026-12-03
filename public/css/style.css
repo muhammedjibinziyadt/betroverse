@@ -574,16 +574,92 @@ body.light-mode .mobile-nav-item {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  container-type: size;
+  background-color: #050a07;
+}
+
+.hero-lamp-stage {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -44%);
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  pointer-events: none;
 }
 
 .hero-workspace-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 44%;
+  object-position: center center;
   display: block;
-  transform: scale(1.015);
-  filter: contrast(1.04) saturate(1.06) brightness(0.9);
+  transform: scale(1.01);
+  filter: brightness(0.38) contrast(0.9) saturate(0.76);
+  animation: heroRoomIlluminate 5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+  will-change: filter;
+}
+
+/* Mutes the pendant lamp's inner bulb glow during 0-2s while keeping the shade silhouette visible */
+.hero-lamp-off-mask {
+  position: absolute;
+  left: 20.8%;
+  top: 14.5%;
+  width: 17.8%;
+  height: 7.2%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side at 50% 48%,
+    rgba(12, 14, 13, 0.96) 0%,
+    rgba(12, 14, 13, 0.88) 48%,
+    rgba(12, 14, 13, 0.42) 74%,
+    rgba(12, 14, 13, 0) 100%
+  );
+  animation: heroLampOffFade 5s ease-out forwards;
+  pointer-events: none;
+}
+
+/* Warm amber pendant bulb activation starting around 2s */
+.hero-lamp-warm-glow {
+  position: absolute;
+  left: 29.65%;
+  top: 17.72%;
+  width: 48%;
+  height: 52%;
+  transform: translate(-50%, -50%) scale(0.78);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side at 50% 48%,
+    rgba(255, 224, 152, 0.52) 0%,
+    rgba(248, 178, 72, 0.32) 32%,
+    rgba(232, 134, 34, 0.12) 62%,
+    rgba(232, 134, 34, 0) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: heroLampGlowActivate 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+/* Subtle downward ambient spill onto nearby books, mug, and laptop desk corner */
+.hero-lamp-spill {
+  position: absolute;
+  left: 29.65%;
+  top: 4%;
+  width: 64%;
+  height: 92%;
+  transform: translate(-42%, 0);
+  background: radial-gradient(
+    closest-side at 44% 34%,
+    rgba(255, 206, 122, 0.22) 0%,
+    rgba(244, 166, 62, 0.11) 42%,
+    rgba(74, 185, 108, 0.03) 72%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: heroLampSpillActivate 5s ease-out forwards;
+  pointer-events: none;
 }
 
 .hero-workspace-overlay {
@@ -592,18 +668,164 @@ body.light-mode .mobile-nav-item {
   background:
     radial-gradient(
       ellipse 64% 52% at 50% 42%,
-      rgba(2, 8, 5, 0.72) 0%,
-      rgba(2, 8, 5, 0.44) 56%,
-      rgba(0, 0, 0, 0.14) 100%
+      rgba(2, 8, 5, 0.64) 0%,
+      rgba(2, 8, 5, 0.38) 56%,
+      rgba(0, 0, 0, 0.12) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.62) 0%,
-      rgba(0, 0, 0, 0.14) 24%,
-      rgba(0, 0, 0, 0.18) 64%,
-      rgba(0, 0, 0, 0.86) 90%,
+      rgba(0, 0, 0, 0.54) 0%,
+      rgba(0, 0, 0, 0.12) 24%,
+      rgba(0, 0, 0, 0.16) 64%,
+      rgba(0, 0, 0, 0.84) 90%,
       #000000 100%
     );
+}
+
+/* Synced subtle reveal for navigation and hero elements (always readable, never 0 opacity) */
+.site-header .header-container {
+  animation: heroNavIlluminate 5s ease-out forwards;
+}
+
+.hero-workspace-inner h2 {
+  animation: heroTextBadgeIlluminate 5s ease-out forwards;
+}
+
+.hero-workspace-inner h1 {
+  animation: heroTextHeadingIlluminate 5s ease-out forwards;
+}
+
+.hero-workspace-inner p {
+  animation: heroTextDescIlluminate 5s ease-out forwards;
+}
+
+.hero-workspace-inner .header__btns {
+  animation: heroTextCtaIlluminate 5s ease-out forwards;
+}
+
+@keyframes heroRoomIlluminate {
+  0%, 38% {
+    filter: brightness(0.38) contrast(0.9) saturate(0.76);
+  }
+  60% {
+    filter: brightness(0.70) contrast(0.99) saturate(0.95);
+  }
+  100% {
+    filter: brightness(0.92) contrast(1.04) saturate(1.06);
+  }
+}
+
+@keyframes heroLampOffFade {
+  0%, 38% {
+    opacity: 1;
+  }
+  62%, 100% {
+    opacity: 0;
+  }
+}
+
+@keyframes heroLampGlowActivate {
+  0%, 38% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.76);
+  }
+  56% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes heroLampSpillActivate {
+  0%, 40% {
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes heroNavIlluminate {
+  0%, 34% {
+    opacity: 0.72;
+  }
+  78%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes heroTextBadgeIlluminate {
+  0%, 36% {
+    opacity: 0.65;
+  }
+  78%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes heroTextHeadingIlluminate {
+  0%, 40% {
+    opacity: 0.68;
+  }
+  84%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes heroTextDescIlluminate {
+  0%, 44% {
+    opacity: 0.62;
+  }
+  90%, 100% {
+    opacity: 1;
+  }
+}
+
+@keyframes heroTextCtaIlluminate {
+  0%, 48% {
+    opacity: 0.65;
+  }
+  96%, 100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-workspace-img {
+    animation: none !important;
+    filter: brightness(0.92) contrast(1.04) saturate(1.06) !important;
+  }
+
+  .hero-lamp-off-mask {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .hero-lamp-warm-glow {
+    animation: none !important;
+    opacity: 0.72 !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+  }
+
+  .hero-lamp-spill {
+    animation: none !important;
+    opacity: 0.9 !important;
+  }
+
+  .site-header .header-container,
+  .hero-workspace-inner h2,
+  .hero-workspace-inner h1,
+  .hero-workspace-inner p,
+  .hero-workspace-inner .header__btns {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 
 .hero-workspace-inner {
@@ -2178,8 +2400,10 @@ h2.contact {
     padding-inline: 2rem;
   }
 
-  .hero-workspace-img {
-    object-position: center 45%;
+  .hero-lamp-stage {
+    left: 48%;
+    top: 45%;
+    transform: translate(-48%, -45%);
   }
 
   .header__container h1 {
@@ -2326,9 +2550,10 @@ h2.contact {
     max-width: 100%;
   }
 
-  .hero-workspace-img {
-    object-position: 48% 46%;
-    filter: contrast(1.04) saturate(1.05) brightness(0.84);
+  .hero-lamp-stage {
+    left: 36%;
+    top: 46%;
+    transform: translate(-36%, -46%);
   }
 
   .hero-workspace-overlay {
