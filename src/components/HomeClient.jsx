@@ -441,34 +441,56 @@ export default function HomeClient({ initialBrands = [] }) {
       </header>
 
       {/* HERO / HOME */}
-      <header className="section__container header__container" id="home">
-        <h2>
-          <img className="bg0" src="/images/bag.png" alt="Bag" />
-          Growing Brands Beyond Boundaries
-        </h2>
+      <header className="section__container header__container hero-workspace" id="home">
+        <div className="hero-bg-media" aria-hidden="true">
+          <img
+            src="/assets/hero-workspace.jpg"
+            alt=""
+            className="hero-workspace-img"
+            width="1024"
+            height="576"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <div className="hero-workspace-overlay"></div>
+        </div>
 
-        <h1 className="fancyPants">
-          <span>Digital</span> Excellence
-          <br />
-          for <span>Every Business</span>
-        </h1>
+        <div className="hero-workspace-inner">
+          <h2>
+            <img
+              className="bg0"
+              src="/images/bag.png"
+              alt="Bag"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+            Growing Brands Beyond Boundaries
+          </h2>
 
-        <p>
-          Our team blends creativity and technology to build impactful digital
-          campaigns that take your brand beyond the competition.
-        </p>
+          <h1 className="fancyPants">
+            <span>Digital</span> Excellence{" "}
+            <br />
+            for <span>Every Business</span>
+          </h1>
 
-        <div className="header__btns">
-          <a
-            href="https://wa.me/916282528914"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hero-cta-btn"
-            onClick={() => trackWhatsAppClick("home_hero_lets_talk")}
-          >
-            <span>Let&apos;s Talk</span>
-            <i className="ri-arrow-right-line"></i>
-          </a>
+          <p>
+            Our team blends creativity and technology to build impactful digital
+            campaigns that take your brand beyond the competition.
+          </p>
+
+          <div className="header__btns">
+            <a
+              href="https://wa.me/916282528914"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-cta-btn"
+              onClick={() => trackWhatsAppClick("home_hero_lets_talk")}
+            >
+              <span>Let&apos;s Talk</span>
+              <i className="ri-arrow-right-line"></i>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -479,15 +501,14 @@ export default function HomeClient({ initialBrands = [] }) {
             <div className="about_left">
               <h4>Something About Us</h4>
               <h3>
-                We made a Promise
-                <span>Increasing</span>
-                your Business&apos;s Ability to
+                We made a Promise{" "}
+                <span>Increasing</span>{" "}
+                your Business&apos;s Ability to{" "}
                 <span>Succeed</span>
               </h3>
               <p className="about_intro_desc">
                 Started with a vision to make marketing simple and effective, today
-                we serve businesses across industries with customized solutions that
-                deliver measurable results.
+                we serve.
               </p>
             </div>
 
