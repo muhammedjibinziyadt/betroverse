@@ -5911,6 +5911,203 @@ const __initAdminApp = () => {
   };
   document.getElementById("theme-toggle")?.addEventListener("click", toggleAdminTheme);
   document.getElementById("theme-toggle-settings")?.addEventListener("click", toggleAdminTheme);
+
+  // ==================== HOMEPAGE CINEMATIC ANIMATION SETTINGS ====================
+  const initHeroAnimationSettings = () => {
+    const form = document.getElementById("hero-anim-settings-form");
+    if (!form) return;
+
+    const elEnabled = document.getElementById("hero-anim-enabled");
+    const elInitDelay = document.getElementById("hero-anim-initial-delay");
+    const elInitBright = document.getElementById("hero-anim-init-bright");
+    const elFinalBright = document.getElementById("hero-anim-final-bright");
+    const elLampDur = document.getElementById("hero-anim-lamp-dur");
+    const elGlowInt = document.getElementById("hero-anim-glow-intensity");
+    const elGlowSize = document.getElementById("hero-anim-glow-size");
+    const elBgDur = document.getElementById("hero-anim-bg-dur");
+    const elTextDelay = document.getElementById("hero-anim-text-delay");
+    const elTextDur = document.getElementById("hero-anim-text-dur");
+    const elReplay = document.getElementById("hero-anim-replay");
+    const statusBox = document.getElementById("hero-anim-status-msg");
+    const previewStage = document.getElementById("hero-anim-preview-stage");
+    const previewBadge = document.getElementById("hero-anim-preview-badge");
+    const previewBtn = document.getElementById("preview-hero-anim-btn");
+    const saveBtn = document.getElementById("save-hero-anim-btn");
+    const resetBtn = document.getElementById("reset-hero-anim-btn");
+
+    const DEFAULTS = {
+      enabled: true,
+      initialDelay: 1.8,
+      initialBrightness: 36,
+      finalBrightness: 96,
+      lampDuration: 1.4,
+      glowIntensity: 80,
+      glowSize: "medium",
+      bgRevealDuration: 2.2,
+      textRevealDelay: 1.9,
+      textRevealDuration: 1.5,
+      replayBehavior: "every-load",
+    };
+
+    const getScale = (size) => (size === "compact" ? 0.76 : size === "wide" ? 1.28 : 1);
+
+    const readFormValues = () => ({
+      enabled: Boolean(elEnabled?.checked),
+      initialDelay: Number(elInitDelay?.value ?? DEFAULTS.initialDelay),
+      initialBrightness: Number(elInitBright?.value ?? DEFAULTS.initialBrightness),
+      finalBrightness: Number(elFinalBright?.value ?? DEFAULTS.finalBrightness),
+      lampDuration: Number(elLampDur?.value ?? DEFAULTS.lampDuration),
+      glowIntensity: Number(elGlowInt?.value ?? DEFAULTS.glowIntensity),
+      glowSize: elGlowSize?.value || DEFAULTS.glowSize,
+      bgRevealDuration: Number(elBgDur?.value ?? DEFAULTS.bgRevealDuration),
+      textRevealDelay: Number(elTextDelay?.value ?? DEFAULTS.textRevealDelay),
+      textRevealDuration: Number(elTextDur?.value ?? DEFAULTS.textRevealDuration),
+      replayBehavior: elReplay?.value || DEFAULTS.replayBehavior,
+    });
+
+    const writeFormValues = (cfg) => {
+      const s = { ...DEFAULTS, ...(cfg || {}) };
+      if (elEnabled) elEnabled.checked = Boolean(s.enabled);
+      if (elInitDelay) elInitDelay.value = s.initialDelay;
+      if (elInitBright) elInitBright.value = s.initialBrightness;
+      if (elFinalBright) elFinalBright.value = s.finalBrightness;
+      if (elLampDur) elLampDur.value = s.lampDuration;
+      if (elGlowInt) elGlowInt.value = s.glowIntensity;
+      if (elGlowSize) elGlowSize.value = s.glowSize;
+      if (elBgDur) elBgDur.value = s.bgRevealDuration;
+      if (elTextDelay) elTextDelay.value = s.textRevealDelay;
+      if (elTextDur) elTextDur.value = s.textRevealDuration;
+      if (elReplay) elReplay.value = s.replayBehavior;
+    };
+
+    const showStatus = (msg, isError = false) => {
+      if (!statusBox) return;
+      statusBox.classList.remove("hidden", "is-success", "is-error");
+      statusBox.classList.add(isError ? "is-error" : "is-success");
+      statusBox.innerHTML = `<i class="${isError ? "ri-error-warning-line" : "ri-checkbox-circle-line"}"></i> <span>${msg}</span>`;
+    };
+
+    let previewTimers = [];
+    const clearPreviewTimers = () => {
+      previewTimers.forEach((id) => clearTimeout(id));
+      previewTimers = [];
+    };
+
+    const applyPreviewVars = (cfg) => {
+      if (!previewStage) return;
+      previewStage.style.setProperty("--preview-init-bright", String((cfg.initialBrightness || 36) / 100));
+      previewStage.style.setProperty("--preview-final-bright", String((cfg.finalBrightness || 96) / 100));
+      previewStage.style.setProperty("--preview-lamp-dur", `${cfg.lampDuration || 1.4}s`);
+      previewStage.style.setProperty("--preview-bg-dur", `${cfg.bgRevealDuration || 2.2}s`);
+      previewStage.style.setProperty("--preview-text-dur", `${cfg.textRevealDuration || 1.5}s`);
+      previewStage.style.setProperty("--preview-glow-intensity", String((cfg.glowIntensity ?? 80) / 100));
+      previewStage.style.setProperty("--preview-glow-scale", String(getScale(cfg.glowSize)));
+    };
+
+    const runPreviewSequence = () => {
+      if (!previewStage) return;
+      clearPreviewTimers();
+      const cfg = readFormValues();
+      applyPreviewVars(cfg);
+
+      if (!cfg.enabled) {
+        previewStage.classList.add("is-static", "is-lamp-lit", "is-text-lit");
+        if (previewBadge) previewBadge.textContent = "Disabled (Static Lit Homepage)";
+        return;
+      }
+
+      previewStage.classList.add("is-static");
+      previewStage.classList.remove("is-lamp-lit", "is-text-lit");
+      if (previewBadge) previewBadge.textContent = `Phase 1: Dim Room (${cfg.initialBrightness}%, Lamp Off)`;
+      void previewStage.offsetWidth;
+
+      requestAnimationFrame(() => {
+        previewStage.classList.remove("is-static");
+        const lampMs = Math.max(0, Math.round(cfg.initialDelay * 1000));
+        const textMs = Math.max(0, Math.round(cfg.textRevealDelay * 1000));
+        const doneMs = Math.max(
+          lampMs + Math.round(Math.max(cfg.lampDuration, cfg.bgRevealDuration) * 1000),
+          textMs + Math.round(cfg.textRevealDuration * 1000)
+        );
+
+        previewTimers.push(setTimeout(() => {
+          previewStage.classList.add("is-lamp-lit");
+          if (previewBadge) previewBadge.textContent = "Phase 2: Lamp Activated & Studio Illuminating";
+        }, lampMs));
+
+        previewTimers.push(setTimeout(() => {
+          previewStage.classList.add("is-text-lit");
+        }, textMs));
+
+        previewTimers.push(setTimeout(() => {
+          if (previewBadge) previewBadge.textContent = `Complete (${cfg.finalBrightness}% Final Brightness)`;
+        }, doneMs));
+      });
+    };
+
+    // Load persisted settings from MongoDB / API
+    if (window.BetroDB && typeof window.BetroDB.getHeroAnimationSettings === "function") {
+      window.BetroDB.getHeroAnimationSettings()
+        .then((cfg) => {
+          writeFormValues(cfg);
+          applyPreviewVars(cfg);
+          if (previewStage) {
+            previewStage.classList.add("is-static", "is-lamp-lit", "is-text-lit");
+          }
+          if (previewBadge) {
+            previewBadge.textContent = cfg?.enabled ? "Loaded Saved Config" : "Animation Disabled";
+          }
+        })
+        .catch(() => {
+          writeFormValues(DEFAULTS);
+        });
+    }
+
+    previewBtn?.addEventListener("click", runPreviewSequence);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.BetroDB?.saveHeroAnimationSettings) return;
+      const origHtml = saveBtn ? saveBtn.innerHTML : "";
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Saving...';
+      }
+      try {
+        const saved = await window.BetroDB.saveHeroAnimationSettings(readFormValues());
+        writeFormValues(saved);
+        applyPreviewVars(saved);
+        showStatus("Homepage Cinematic Animation Settings saved cleanly and published globally.", false);
+        showAdminToast("Hero animation settings saved!", "success");
+      } catch (err) {
+        const msg = err?.message || "Failed to save animation settings";
+        showStatus(msg, true);
+        showAdminToast(msg, "error");
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = origHtml;
+        }
+      }
+    });
+
+    resetBtn?.addEventListener("click", async () => {
+      clearPreviewTimers();
+      writeFormValues(DEFAULTS);
+      applyPreviewVars(DEFAULTS);
+      if (window.BetroDB?.saveHeroAnimationSettings) {
+        try {
+          const saved = await window.BetroDB.saveHeroAnimationSettings(null, { reset: true });
+          writeFormValues(saved);
+          showStatus("Animation settings reset to defaults and saved.", false);
+          showAdminToast("Hero animation settings reset to default", "info");
+        } catch (err) {
+          showStatus(err?.message || "Reset applied locally; click Save Settings to persist.", true);
+        }
+      }
+    });
+  };
+  initHeroAnimationSettings();
 };
 window.__initAdminApp = __initAdminApp;
 if (document.readyState === "loading") {

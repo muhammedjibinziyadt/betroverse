@@ -595,71 +595,96 @@ body.light-mode .mobile-nav-item {
   object-position: center center;
   display: block;
   transform: scale(1.01);
-  filter: brightness(0.38) contrast(0.9) saturate(0.76);
-  animation: heroRoomIlluminate 5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+  filter: brightness(var(--hero-init-bright, 0.36)) contrast(0.92) saturate(0.76);
+  transition: filter var(--hero-bg-dur, 2.2s) cubic-bezier(0.22, 1, 0.36, 1);
   will-change: filter;
 }
 
-/* Mutes the pendant lamp's inner bulb glow during 0-2s while keeping the shade silhouette visible */
+.hero-workspace.hero-lamp-lit .hero-workspace-img {
+  filter: brightness(var(--hero-final-bright, 0.96)) contrast(1.04) saturate(1.06);
+}
+
+/* Mutes the pendant lamp's inner bulb pixels when switched off while preserving shade silhouette */
 .hero-lamp-off-mask {
   position: absolute;
-  left: 20.8%;
-  top: 14.5%;
-  width: 17.8%;
-  height: 7.2%;
+  left: 20.4%;
+  top: 14.1%;
+  width: 18.6%;
+  height: 7.4%;
   border-radius: 50%;
   background: radial-gradient(
-    closest-side at 50% 48%,
-    rgba(12, 14, 13, 0.96) 0%,
-    rgba(12, 14, 13, 0.88) 48%,
-    rgba(12, 14, 13, 0.42) 74%,
-    rgba(12, 14, 13, 0) 100%
+    ellipse 92% 84% at 50% 44%,
+    rgba(8, 11, 9, 0.99) 0%,
+    rgba(9, 12, 10, 0.96) 64%,
+    rgba(9, 12, 10, 0.65) 84%,
+    rgba(9, 12, 10, 0) 100%
   );
-  animation: heroLampOffFade 5s ease-out forwards;
+  backdrop-filter: brightness(0.28) saturate(0.25);
+  -webkit-backdrop-filter: brightness(0.28) saturate(0.25);
+  opacity: 1;
+  transition: opacity calc(var(--hero-lamp-dur, 1.4s) * 0.85) ease-out;
   pointer-events: none;
 }
 
-/* Warm amber pendant bulb activation starting around 2s */
+.hero-workspace.hero-lamp-lit .hero-lamp-off-mask {
+  opacity: 0;
+}
+
+/* Warm amber pendant bulb glow activated after configured delay */
 .hero-lamp-warm-glow {
   position: absolute;
   left: 29.65%;
   top: 17.72%;
   width: 48%;
   height: 52%;
-  transform: translate(-50%, -50%) scale(0.78);
+  transform: translate(-50%, -50%) scale(calc(var(--hero-glow-scale, 1) * 0.72));
   border-radius: 50%;
   background: radial-gradient(
     closest-side at 50% 48%,
-    rgba(255, 224, 152, 0.52) 0%,
-    rgba(248, 178, 72, 0.32) 32%,
-    rgba(232, 134, 34, 0.12) 62%,
+    rgba(255, 224, 152, 0.56) 0%,
+    rgba(248, 178, 72, 0.34) 32%,
+    rgba(232, 134, 34, 0.14) 62%,
     rgba(232, 134, 34, 0) 100%
   );
   mix-blend-mode: screen;
   opacity: 0;
-  animation: heroLampGlowActivate 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    opacity var(--hero-lamp-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--hero-lamp-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-/* Subtle downward ambient spill onto nearby books, mug, and laptop desk corner */
+.hero-workspace.hero-lamp-lit .hero-lamp-warm-glow {
+  opacity: calc(0.95 * var(--hero-glow-intensity, 0.8));
+  transform: translate(-50%, -50%) scale(var(--hero-glow-scale, 1));
+}
+
+/* Subtle downward light cone spill onto nearby books, mug, and laptop desk corner */
 .hero-lamp-spill {
   position: absolute;
   left: 29.65%;
   top: 4%;
   width: 64%;
   height: 92%;
-  transform: translate(-42%, 0);
+  transform: translate(-42%, 0) scale(calc(var(--hero-glow-scale, 1) * 0.9));
   background: radial-gradient(
     closest-side at 44% 34%,
-    rgba(255, 206, 122, 0.22) 0%,
-    rgba(244, 166, 62, 0.11) 42%,
-    rgba(74, 185, 108, 0.03) 72%,
+    rgba(255, 206, 122, 0.24) 0%,
+    rgba(244, 166, 62, 0.12) 42%,
+    rgba(74, 185, 108, 0.04) 72%,
     rgba(0, 0, 0, 0) 100%
   );
   mix-blend-mode: screen;
   opacity: 0;
-  animation: heroLampSpillActivate 5s ease-out forwards;
+  transition:
+    opacity calc(var(--hero-lamp-dur, 1.4s) * 1.25) ease-out,
+    transform calc(var(--hero-lamp-dur, 1.4s) * 1.25) ease-out;
   pointer-events: none;
+}
+
+.hero-workspace.hero-lamp-lit .hero-lamp-spill {
+  opacity: calc(0.95 * var(--hero-glow-intensity, 0.8));
+  transform: translate(-42%, 0) scale(var(--hero-glow-scale, 1));
 }
 
 .hero-workspace-overlay {
@@ -668,154 +693,127 @@ body.light-mode .mobile-nav-item {
   background:
     radial-gradient(
       ellipse 64% 52% at 50% 42%,
-      rgba(2, 8, 5, 0.64) 0%,
-      rgba(2, 8, 5, 0.38) 56%,
-      rgba(0, 0, 0, 0.12) 100%
+      rgba(2, 8, 5, 0.62) 0%,
+      rgba(2, 8, 5, 0.36) 56%,
+      rgba(0, 0, 0, 0.1) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.54) 0%,
-      rgba(0, 0, 0, 0.12) 24%,
-      rgba(0, 0, 0, 0.16) 64%,
+      rgba(0, 0, 0, 0.5) 0%,
+      rgba(0, 0, 0, 0.1) 24%,
+      rgba(0, 0, 0, 0.14) 64%,
       rgba(0, 0, 0, 0.84) 90%,
       #000000 100%
     );
 }
 
-/* Synced subtle reveal for navigation and hero elements (always readable, never 0 opacity) */
+/* Synced website content & navigation transitions (always present and accessible) */
 .site-header .header-container {
-  animation: heroNavIlluminate 5s ease-out forwards;
+  transition: opacity var(--hero-text-dur, 1.5s) ease-out;
 }
 
-.hero-workspace-inner h2 {
-  animation: heroTextBadgeIlluminate 5s ease-out forwards;
+.site-header.nav-hero-dim .header-container {
+  opacity: 0.62;
 }
 
-.hero-workspace-inner h1 {
-  animation: heroTextHeadingIlluminate 5s ease-out forwards;
+.site-header.nav-hero-lit .header-container {
+  opacity: 1;
 }
 
-.hero-workspace-inner p {
-  animation: heroTextDescIlluminate 5s ease-out forwards;
-}
-
+.hero-workspace-inner h2,
+.hero-workspace-inner h1,
+.hero-workspace-inner p,
 .hero-workspace-inner .header__btns {
-  animation: heroTextCtaIlluminate 5s ease-out forwards;
+  transition:
+    opacity var(--hero-text-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--hero-text-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes heroRoomIlluminate {
-  0%, 38% {
-    filter: brightness(0.38) contrast(0.9) saturate(0.76);
-  }
-  60% {
-    filter: brightness(0.70) contrast(0.99) saturate(0.95);
-  }
-  100% {
-    filter: brightness(0.92) contrast(1.04) saturate(1.06);
-  }
+.hero-workspace.hero-text-dim .hero-workspace-inner h2 {
+  opacity: 0.58;
+  transform: translateY(5px);
 }
 
-@keyframes heroLampOffFade {
-  0%, 38% {
-    opacity: 1;
-  }
-  62%, 100% {
-    opacity: 0;
-  }
+.hero-workspace.hero-text-dim .hero-workspace-inner h1 {
+  opacity: 0.6;
+  transform: translateY(6px);
 }
 
-@keyframes heroLampGlowActivate {
-  0%, 38% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.76);
-  }
-  56% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1.02);
-  }
-  100% {
-    opacity: 0.72;
-    transform: translate(-50%, -50%) scale(1);
-  }
+.hero-workspace.hero-text-dim .hero-workspace-inner p {
+  opacity: 0.52;
+  transform: translateY(7px);
 }
 
-@keyframes heroLampSpillActivate {
-  0%, 40% {
-    opacity: 0;
-  }
-  62% {
-    opacity: 0.75;
-  }
-  100% {
-    opacity: 0.9;
-  }
+.hero-workspace.hero-text-dim .hero-workspace-inner .header__btns {
+  opacity: 0.58;
+  transform: translateY(8px);
 }
 
-@keyframes heroNavIlluminate {
-  0%, 34% {
-    opacity: 0.72;
-  }
-  78%, 100% {
-    opacity: 1;
-  }
+.hero-workspace.hero-text-lit .hero-workspace-inner h2 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0s;
 }
 
-@keyframes heroTextBadgeIlluminate {
-  0%, 36% {
-    opacity: 0.65;
-  }
-  78%, 100% {
-    opacity: 1;
-  }
+.hero-workspace.hero-text-lit .hero-workspace-inner h1 {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.08s;
 }
 
-@keyframes heroTextHeadingIlluminate {
-  0%, 40% {
-    opacity: 0.68;
-  }
-  84%, 100% {
-    opacity: 1;
-  }
+.hero-workspace.hero-text-lit .hero-workspace-inner p {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.16s;
 }
 
-@keyframes heroTextDescIlluminate {
-  0%, 44% {
-    opacity: 0.62;
-  }
-  90%, 100% {
-    opacity: 1;
-  }
+.hero-workspace.hero-text-lit .hero-workspace-inner .header__btns {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.24s;
 }
 
-@keyframes heroTextCtaIlluminate {
-  0%, 48% {
-    opacity: 0.65;
-  }
-  96%, 100% {
-    opacity: 1;
-  }
+/* Immediate static mode when animation disabled, already replayed, or reduced-motion */
+.hero-workspace.hero-anim-static .hero-workspace-img,
+.hero-workspace.hero-anim-static .hero-lamp-off-mask,
+.hero-workspace.hero-anim-static .hero-lamp-warm-glow,
+.hero-workspace.hero-anim-static .hero-lamp-spill,
+.hero-workspace.hero-anim-static .hero-workspace-inner h2,
+.hero-workspace.hero-anim-static .hero-workspace-inner h1,
+.hero-workspace.hero-anim-static .hero-workspace-inner p,
+.hero-workspace.hero-anim-static .hero-workspace-inner .header__btns {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-workspace-img,
+  .hero-lamp-off-mask,
+  .hero-lamp-warm-glow,
+  .hero-lamp-spill,
+  .site-header .header-container,
+  .hero-workspace-inner h2,
+  .hero-workspace-inner h1,
+  .hero-workspace-inner p,
+  .hero-workspace-inner .header__btns {
+    transition: none !important;
+  }
+
   .hero-workspace-img {
-    animation: none !important;
-    filter: brightness(0.92) contrast(1.04) saturate(1.06) !important;
+    filter: brightness(var(--hero-final-bright, 0.96)) contrast(1.04) saturate(1.06) !important;
   }
 
   .hero-lamp-off-mask {
-    animation: none !important;
     opacity: 0 !important;
   }
 
   .hero-lamp-warm-glow {
-    animation: none !important;
-    opacity: 0.72 !important;
-    transform: translate(-50%, -50%) scale(1) !important;
+    opacity: calc(0.85 * var(--hero-glow-intensity, 0.8)) !important;
+    transform: translate(-50%, -50%) scale(var(--hero-glow-scale, 1)) !important;
   }
 
   .hero-lamp-spill {
-    animation: none !important;
-    opacity: 0.9 !important;
+    opacity: calc(0.9 * var(--hero-glow-intensity, 0.8)) !important;
+    transform: translate(-42%, 0) scale(var(--hero-glow-scale, 1)) !important;
   }
 
   .site-header .header-container,
@@ -823,8 +821,8 @@ body.light-mode .mobile-nav-item {
   .hero-workspace-inner h1,
   .hero-workspace-inner p,
   .hero-workspace-inner .header__btns {
-    animation: none !important;
     opacity: 1 !important;
+    transform: none !important;
   }
 }
 

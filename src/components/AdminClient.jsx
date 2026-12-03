@@ -32,12 +32,12 @@ export default function AdminClient({ initialUser }) {
         }
 
         if (!window.BetroDB) {
-          await loadScript("/js/mongo-client.js?v=3");
+          await loadScript("/js/mongo-client.js?v=4");
         }
         if (cancelled) return;
 
         if (typeof window.__initAdminApp !== "function") {
-          await loadScript("/js/admin.js?v=5");
+          await loadScript("/js/admin.js?v=6");
         }
         if (cancelled) return;
 

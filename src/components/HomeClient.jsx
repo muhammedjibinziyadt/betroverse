@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
@@ -12,8 +12,16 @@ import {
 } from "@/lib/gtag";
 import { attachInteractiveCardTilt } from "@/lib/cardTilt";
 import { attachSectionTypewriter } from "@/lib/sectionTypewriter";
+import {
+  HERO_ANIMATION_DEFAULTS,
+  getGlowSizeScale,
+  sanitizeHeroAnimationSettings,
+} from "@/lib/heroAnimation";
 
-export default function HomeClient({ initialBrands = [] }) {
+export default function HomeClient({
+  initialBrands = [],
+  initialHeroAnimation = HERO_ANIMATION_DEFAULTS,
+}) {
   const router = useRouter();
   const [brands, setBrands] = useState(
     initialBrands.filter((b) => b.visible !== false)
@@ -22,6 +30,15 @@ export default function HomeClient({ initialBrands = [] }) {
   const [scrolled, setScrolled] = useState(false);
   const [preloaderHidden, setPreloaderHidden] = useState(true);
   const [activeNav, setActiveNav] = useState("#home");
+
+  // Controlled Hero Cinematic Light Reveal State
+  const [heroAnim, setHeroAnim] = useState(() =>
+    sanitizeHeroAnimationSettings(initialHeroAnimation)
+  );
+  const [lampLit, setLampLit] = useState(() => !sanitizeHeroAnimationSettings(initialHeroAnimation).enabled);
+  const [textLit, setTextLit] = useState(() => !sanitizeHeroAnimationSettings(initialHeroAnimation).enabled);
+  const [staticMode, setStaticMode] = useState(() => !sanitizeHeroAnimationSettings(initialHeroAnimation).enabled);
+  const heroImgRef = useRef(null);
 
   // Contact Form State
   const [contactName, setContactName] = useState("");
@@ -85,6 +102,12 @@ export default function HomeClient({ initialBrands = [] }) {
                   setBrands(data.brands.filter((b) => b.visible !== false));
                 }
               });
+          } else if (msg?.data?.type === "hero_animation_updated") {
+            const nextCfg = sanitizeHeroAnimationSettings(msg.data.data || {});
+            try {
+              sessionStorage.removeItem("betro_hero_reveal_played");
+            } catch {}
+            setHeroAnim(nextCfg);
           }
         };
       } catch { }
@@ -116,6 +139,92 @@ export default function HomeClient({ initialBrands = [] }) {
       document.body.style.overflow = "";
     }
   }, [mobileMenuOpen]);
+
+  // Execute controlled dim-to-bright pendant lamp reveal synced with persisted Admin settings
+  useEffect(() => {
+    const cfg = sanitizeHeroAnimationSettings(heroAnim);
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let alreadyPlayed = false;
+    if (cfg.replayBehavior === "once-per-session") {
+      try {
+        alreadyPlayed = sessionStorage.getItem("betro_hero_reveal_played") === "1";
+      } catch {}
+    }
+
+    if (!cfg.enabled || reducedMotion || alreadyPlayed) {
+      setStaticMode(true);
+      setLampLit(true);
+      setTextLit(true);
+      return;
+    }
+
+    let cancelled = false;
+    let lampTimer = null;
+    let textTimer = null;
+    let sessionTimer = null;
+    let imgFallbackTimer = null;
+    let raf1 = null;
+    let raf2 = null;
+
+    setStaticMode(false);
+    setLampLit(false);
+    setTextLit(false);
+
+    const beginSequence = () => {
+      if (cancelled) return;
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          lampTimer = window.setTimeout(() => {
+            if (!cancelled) setLampLit(true);
+          }, Math.round(cfg.initialDelay * 1000));
+
+          textTimer = window.setTimeout(() => {
+            if (!cancelled) setTextLit(true);
+          }, Math.round(cfg.textRevealDelay * 1000));
+
+          const finishMs = Math.max(
+            (cfg.initialDelay + Math.max(cfg.lampDuration, cfg.bgRevealDuration)) * 1000,
+            (cfg.textRevealDelay + cfg.textRevealDuration) * 1000
+          );
+          sessionTimer = window.setTimeout(() => {
+            if (!cancelled && cfg.replayBehavior === "once-per-session") {
+              try {
+                sessionStorage.setItem("betro_hero_reveal_played", "1");
+              } catch {}
+            }
+          }, Math.round(finishMs));
+        });
+      });
+    };
+
+    const imgEl = heroImgRef.current;
+    if (!imgEl || imgEl.complete) {
+      beginSequence();
+    } else {
+      const onReady = () => {
+        if (imgFallbackTimer) clearTimeout(imgFallbackTimer);
+        beginSequence();
+      };
+      imgEl.addEventListener("load", onReady, { once: true });
+      imgEl.addEventListener("error", onReady, { once: true });
+      imgFallbackTimer = window.setTimeout(onReady, 500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (lampTimer) clearTimeout(lampTimer);
+      if (textTimer) clearTimeout(textTimer);
+      if (sessionTimer) clearTimeout(sessionTimer);
+      if (imgFallbackTimer) clearTimeout(imgFallbackTimer);
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [heroAnim]);
 
   const initScrollReveal = () => {
     if (typeof window !== "undefined" && typeof window.ScrollReveal !== "undefined") {
@@ -255,7 +364,12 @@ export default function HomeClient({ initialBrands = [] }) {
       </div>
 
       {/* HEADER */}
-      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
+      <header
+        className={`site-header${scrolled ? " scrolled" : ""}${
+          staticMode ? "" : textLit ? " nav-hero-lit" : " nav-hero-dim"
+        }`}
+        style={{ "--hero-text-dur": `${heroAnim.textRevealDuration}s` }}
+      >
         <div className="header-container">
           <div className="logo-container">
             <a href="#home" className="logo-link">
@@ -437,10 +551,27 @@ export default function HomeClient({ initialBrands = [] }) {
       </header>
 
       {/* HERO / HOME */}
-      <header className="section__container header__container hero-workspace" id="home">
+      <header
+        className={`section__container header__container hero-workspace${
+          staticMode ? " hero-anim-static" : ""
+        }${lampLit ? " hero-lamp-lit" : " hero-lamp-dim"}${
+          textLit ? " hero-text-lit" : " hero-text-dim"
+        }`}
+        id="home"
+        style={{
+          "--hero-init-bright": String(heroAnim.initialBrightness / 100),
+          "--hero-final-bright": String(heroAnim.finalBrightness / 100),
+          "--hero-lamp-dur": `${heroAnim.lampDuration}s`,
+          "--hero-bg-dur": `${heroAnim.bgRevealDuration}s`,
+          "--hero-text-dur": `${heroAnim.textRevealDuration}s`,
+          "--hero-glow-intensity": String(heroAnim.glowIntensity / 100),
+          "--hero-glow-scale": String(getGlowSizeScale(heroAnim.glowSize)),
+        }}
+      >
         <div className="hero-bg-media" aria-hidden="true">
           <div className="hero-lamp-stage">
             <img
+              ref={heroImgRef}
               src="/assets/hero-workspace.jpg"
               alt=""
               className="hero-workspace-img"

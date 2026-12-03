@@ -9,6 +9,10 @@ import {
 import { isCloudinaryConfigured } from "./cloudinary";
 import { scheduleAutoCloudinarySync, getMediaSyncStats } from "./media-sync";
 import { hashPassword } from "./auth";
+import {
+  HERO_ANIMATION_DEFAULTS,
+  sanitizeHeroAnimationSettings,
+} from "./heroAnimation";
 import seedProjects from "../data/seed-projects.json";
 import seedBrands from "../data/seed-brands.json";
 
@@ -892,4 +896,57 @@ export function getDbStatusInfo() {
 
     dbName: process.env.MONGODB_DB || "betroverse",
   };
+}
+
+// ======================= SITE SETTINGS =======================
+
+const HERO_ANIMATION_KEY = "hero_animation";
+
+export async function getHeroAnimationSettings() {
+  return withMongoResilience(
+    async (db) => {
+      const doc = await db
+        .collection("site_settings")
+        .findOne({ key: HERO_ANIMATION_KEY }, { projection: { _id: 0 } });
+      if (doc && doc.value) {
+        const clean = sanitizeHeroAnimationSettings(doc.value);
+        const current = readLocalCollection("site_settings", {});
+        writeLocalCollection("site_settings", {
+          ...current,
+          [HERO_ANIMATION_KEY]: clean,
+        });
+        return clean;
+      }
+      return { ...HERO_ANIMATION_DEFAULTS };
+    },
+    async () => {
+      const all = readLocalCollection("site_settings", {});
+      if (all && all[HERO_ANIMATION_KEY]) {
+        return sanitizeHeroAnimationSettings(all[HERO_ANIMATION_KEY]);
+      }
+      return { ...HERO_ANIMATION_DEFAULTS };
+    }
+  );
+}
+
+export async function saveHeroAnimationSettings(rawSettings) {
+  const clean = sanitizeHeroAnimationSettings(rawSettings);
+  const now = new Date().toISOString();
+
+  const db = await getDatabase();
+  if (db) {
+    await db.collection("site_settings").updateOne(
+      { key: HERO_ANIMATION_KEY },
+      { $set: { key: HERO_ANIMATION_KEY, value: clean, updatedAt: now } },
+      { upsert: true }
+    );
+  }
+
+  const all = readLocalCollection("site_settings", {});
+  const nextAll =
+    all && typeof all === "object" && !Array.isArray(all) ? { ...all } : {};
+  nextAll[HERO_ANIMATION_KEY] = clean;
+  writeLocalCollection("site_settings", nextAll);
+
+  return clean;
 }

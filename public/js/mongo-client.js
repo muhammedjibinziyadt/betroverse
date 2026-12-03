@@ -477,6 +477,30 @@
     },
 
     // ==================== HELPERS ====================
+    async getHeroAnimationSettings() {
+      const res = await fetch("/api/settings/hero-animation", { cache: "no-store" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return data.settings;
+    },
+
+    async saveHeroAnimationSettings(settings, options = {}) {
+      const res = await fetch("/api/settings/hero-animation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(options.reset ? { reset: true } : { settings }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      this.broadcastChange("hero_animation_updated", data.settings);
+      return data.settings;
+    },
+
     extractStoragePath(url, fallbackPath = null) {
       return { storagePath: fallbackPath || url || null };
     },
