@@ -314,8 +314,8 @@ const __initAdminApp = () => {
           </div>
         </div>
 
-        <div class="brand-card-preview-area" title="Click to view full preview">
-          <img src="${normalizeBrandSrc(b.src || b.fallbackSrc)}" alt="${brandTitle}" class="brand-card-img" ${b.style ? `style="${b.style}"` : ''} onerror="this.src='/images/logo.png'">
+        <div class="brand-card-preview-area${b.fitMode === 'full-card' ? ' is-fullcard' : ''}"${b.fitMode === 'full-card' && b.cardBg ? ` style="background: ${b.cardBg};"` : ''} title="Click to view full preview">
+          <img src="${normalizeBrandSrc(b.src || b.fallbackSrc)}" alt="${brandTitle}" class="brand-card-img" ${b.style && b.fitMode !== 'full-card' ? `style="${b.style}"` : ''} onerror="this.src='/images/logo.png'">
         </div>
 
         <div class="brand-card-info">
@@ -505,11 +505,257 @@ const __initAdminApp = () => {
   const brandDropzone = document.getElementById("brand-dropzone");
   const brandPreviewContainer = document.getElementById("brand-preview-container");
   const brandImagePreview = document.getElementById("brand-image-preview");
+  const brandPreviewDesktopCard = document.getElementById("brand-preview-desktop-card");
+  const brandPreviewMobileCard = document.getElementById("brand-preview-mobile-card");
+  const brandPreviewMobileImg = document.getElementById("brand-preview-mobile-img");
+  const brandImageAnalysis = document.getElementById("brand-image-analysis");
   const brandScaleStyle = document.getElementById("brand-scale-style");
   const brandVisibleCheck = document.getElementById("brand-visible-check");
   const brandMakeFirstCheck = document.getElementById("brand-make-first-check");
   let brandPendingDataUrl = "";
   let brandPendingFile = null;
+  let brandDetectedCardBg = "";
+  let brandAnalysisToken = 0;
+
+  const BRAND_DESIGN_SPECS_TEXT = "Desktop: 371 \u00d7 104 px\nMobile: 178 \u00d7 82 px";
+  const copyBrandDesignSpecs = async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(BRAND_DESIGN_SPECS_TEXT);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = BRAND_DESIGN_SPECS_TEXT;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showAdminToast("Copied specs: Desktop 371\u00d7104 px & Mobile 178\u00d782 px", "success");
+    } catch {
+      showAdminToast("Copy failed \u2014 please select the spec box manually", "error");
+    }
+  };
+  document.getElementById("copy-brand-specs-tab-btn")?.addEventListener("click", copyBrandDesignSpecs);
+  document.getElementById("copy-brand-specs-modal-btn")?.addEventListener("click", copyBrandDesignSpecs);
+
+  const getSelectedBrandFitMode = () => {
+    const checked = document.querySelector('input[name="brand-fit-mode"]:checked');
+    return checked ? checked.value : "standalone";
+  };
+
+  const setSelectedBrandFitMode = (mode) => {
+    const targetVal = mode === "full-card" ? "full-card" : "standalone";
+    document.querySelectorAll('input[name="brand-fit-mode"]').forEach((r) => {
+      r.checked = r.value === targetVal;
+    });
+  };
+
+  const syncBrandPreviewPresentation = () => {
+    const fitMode = getSelectedBrandFitMode();
+    const isFull = fitMode === "full-card";
+    const customCss = !isFull && brandScaleStyle ? brandScaleStyle.value.trim() : "";
+
+    [brandPreviewDesktopCard, brandPreviewMobileCard].forEach((card) => {
+      if (!card) return;
+      card.classList.toggle("is-fullcard", isFull);
+      card.style.background = isFull && brandDetectedCardBg ? brandDetectedCardBg : "";
+    });
+
+    [brandImagePreview, brandPreviewMobileImg].forEach((imgEl) => {
+      if (!imgEl) return;
+      if (customCss) {
+        imgEl.setAttribute("style", customCss);
+      } else {
+        imgEl.removeAttribute("style");
+      }
+    });
+  };
+
+  const inspectBrandPixels = (img) => {
+    try {
+      const maxDim = 160;
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+      const cw = Math.max(1, Math.round(img.naturalWidth * scale));
+      const ch = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return null;
+      ctx.drawImage(img, 0, 0, cw, ch);
+      const data = ctx.getImageData(0, 0, cw, ch).data;
+
+      const idx0 = 0;
+      const bgR = data[idx0], bgG = data[idx0 + 1], bgB = data[idx0 + 2], bgA = data[idx0 + 3];
+      const corners = [
+        0,
+        (cw - 1) * 4,
+        ((ch - 1) * cw) * 4,
+        ((ch - 1) * cw + (cw - 1)) * 4
+      ];
+      const allTransparentCorners = corners.every((i) => data[i + 3] < 20);
+      const allUniformOpaqueCorners = !allTransparentCorners && corners.every((i) =>
+        data[i + 3] >= 220 &&
+        Math.abs(data[i] - bgR) <= 22 &&
+        Math.abs(data[i + 1] - bgG) <= 22 &&
+        Math.abs(data[i + 2] - bgB) <= 22
+      );
+
+      let minX = cw, minY = ch, maxX = -1, maxY = -1;
+      for (let y = 0; y < ch; y++) {
+        for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4;
+          const a = data[i + 3];
+          const isBg = allTransparentCorners
+            ? a < 20
+            : (allUniformOpaqueCorners
+                ? (Math.abs(data[i] - bgR) <= 20 && Math.abs(data[i + 1] - bgG) <= 20 && Math.abs(data[i + 2] - bgB) <= 20)
+                : a < 20);
+          if (!isBg) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      let marginPercent = 0;
+      if (maxX >= minX && maxY >= minY) {
+        const contentArea = (maxX - minX + 1) * (maxY - minY + 1);
+        marginPercent = Math.max(0, Math.round((1 - contentArea / (cw * ch)) * 100));
+      }
+
+      return {
+        allTransparentCorners,
+        allUniformOpaqueCorners,
+        edgeColor: allUniformOpaqueCorners ? `rgb(${bgR}, ${bgG}, ${bgB})` : "",
+        marginPercent
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const renderBrandImageAnalysis = (src, autoSuggestFit) => {
+    if (!brandImageAnalysis) return;
+    if (!src) {
+      brandImageAnalysis.innerHTML = "";
+      return;
+    }
+
+    const token = ++brandAnalysisToken;
+    brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-good"><i class="ri-loader-4-line"></i> Checking image dimensions &amp; margins...</div>`;
+
+    const loader = new Image();
+    if (!src.startsWith("data:") && !src.startsWith("/")) {
+      loader.crossOrigin = "anonymous";
+    }
+
+    const finishAnalysis = (img) => {
+      if (token !== brandAnalysisToken) return;
+      const w = img.naturalWidth || 0;
+      const h = img.naturalHeight || 0;
+      if (!w || !h) {
+        brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-warn"><i class="ri-alert-line"></i> Unable to read image dimensions. Verify the image file or URL loads cleanly.</div>`;
+        return;
+      }
+
+      const ratio = w / h;
+      const pixels = inspectBrandPixels(img);
+      if (pixels && pixels.allUniformOpaqueCorners && pixels.edgeColor) {
+        brandDetectedCardBg = pixels.edgeColor;
+        if (autoSuggestFit) {
+          setSelectedBrandFitMode("full-card");
+        }
+      } else {
+        if (!pixels || pixels.allTransparentCorners) {
+          brandDetectedCardBg = "";
+          if (autoSuggestFit && pixels && pixels.allTransparentCorners) {
+            setSelectedBrandFitMode("standalone");
+          }
+        }
+      }
+
+      syncBrandPreviewPresentation();
+
+      const fitMode = getSelectedBrandFitMode();
+      const warnings = [];
+      const minW = fitMode === "full-card" ? 371 : 200;
+      const minH = fitMode === "full-card" ? 104 : 56;
+      if (w < minW || h < minH) {
+        warnings.push(`Low resolution (${w}\u00d7${h} px) \u2014 recommend ${fitMode === "full-card" ? "742\u00d7208 px" : "548\u00d7140 px"} (2\u00d7).`);
+      }
+      if (fitMode === "standalone" && pixels && pixels.allUniformOpaqueCorners) {
+        warnings.push("Opaque background detected \u2014 switch to Full-Card Artwork or upload a transparent PNG/SVG.");
+      }
+      if (pixels && pixels.marginPercent >= 45) {
+        warnings.push(`Excessive empty margin (~${pixels.marginPercent}% outer canvas) \u2014 crop closer to the logo so it appears crisp and full-sized.`);
+      }
+      if (fitMode === "full-card" && (ratio < 1.35 || ratio > 5.5) && (!pixels || !pixels.edgeColor)) {
+        warnings.push(`Aspect ratio (${ratio.toFixed(2)}:1) differs from Desktop (3.57:1) & Mobile (2.17:1) \u2014 use a solid matching background or export closer to spec.`);
+      }
+
+      const summary = `Uploaded: ${w} \u00d7 ${h} px (${ratio.toFixed(2)}:1)`;
+      if (warnings.length > 0) {
+        brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-warn"><i class="ri-error-warning-line"></i><div><strong>${summary}</strong><br>${warnings.join(" ")}</div></div>`;
+      } else {
+        const bgNote = fitMode === "full-card"
+          ? (brandDetectedCardBg ? " Edge colour matched for seamless Desktop (371\u00d7104) & Mobile (178\u00d782) fit." : " Sized cleanly for Desktop & Mobile cards.")
+          : (pixels && pixels.marginPercent > 0 ? ` Tight transparent crop (${pixels.marginPercent}% margin).` : " Fits Desktop (274\u00d770) & Mobile (128\u00d754) logo slots.");
+        brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-good"><i class="ri-checkbox-circle-line"></i><div><strong>${summary}</strong> \u2014${bgNote}</div></div>`;
+      }
+    };
+
+    loader.onload = () => finishAnalysis(loader);
+    loader.onerror = () => {
+      if (token !== brandAnalysisToken) return;
+      if (loader.crossOrigin) {
+        const fallbackImg = new Image();
+        fallbackImg.onload = () => finishAnalysis(fallbackImg);
+        fallbackImg.onerror = () => {
+          if (token === brandAnalysisToken) {
+            brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-warn"><i class="ri-alert-line"></i> Could not load image URL for preview.</div>`;
+          }
+        };
+        fallbackImg.src = src;
+      } else {
+        brandImageAnalysis.innerHTML = `<div class="brand-analysis-badge is-warn"><i class="ri-alert-line"></i> Could not load image URL for preview.</div>`;
+      }
+    };
+    loader.src = src;
+  };
+
+  const updateBrandDualPreview = (src, autoSuggestFit = false) => {
+    if (!brandPreviewContainer || !brandImagePreview) return;
+    if (!src) {
+      brandPreviewContainer.style.display = "none";
+      brandImagePreview.src = "";
+      if (brandPreviewMobileImg) brandPreviewMobileImg.src = "";
+      if (brandImageAnalysis) brandImageAnalysis.innerHTML = "";
+      return;
+    }
+    brandImagePreview.src = src;
+    if (brandPreviewMobileImg) brandPreviewMobileImg.src = src;
+    brandPreviewContainer.style.display = "block";
+    syncBrandPreviewPresentation();
+    renderBrandImageAnalysis(src, autoSuggestFit);
+  };
+
+  document.querySelectorAll('input[name="brand-fit-mode"]').forEach((radio) => {
+    radio.addEventListener("change", () => {
+      syncBrandPreviewPresentation();
+      if (brandPendingDataUrl) {
+        renderBrandImageAnalysis(brandPendingDataUrl, false);
+      }
+    });
+  });
+
+  if (brandScaleStyle) {
+    brandScaleStyle.addEventListener("input", syncBrandPreviewPresentation);
+  }
 
   const openAddBrandModal = () => {
     if (!brandForm) return;
@@ -517,11 +763,12 @@ const __initAdminApp = () => {
     brandEditIdInput.value = "";
     brandPendingDataUrl = "";
     brandPendingFile = null;
+    brandDetectedCardBg = "";
+    setSelectedBrandFitMode("standalone");
     brandModalTitle.innerHTML = '<i class="ri-add-circle-line" style="color: #4ab96c;"></i> Add Brand Logo';
     brandFileGroup.classList.remove("hidden");
     brandUrlGroup.classList.add("hidden");
-    brandPreviewContainer.style.display = "none";
-    brandImagePreview.src = "";
+    updateBrandDualPreview("", false);
     brandVisibleCheck.checked = true;
     brandMakeFirstCheck.checked = false;
     brandModal.classList.remove("hidden");
@@ -544,8 +791,9 @@ const __initAdminApp = () => {
     const normalizedSrc = normalizeBrandSrc(item.src || item.fallbackSrc);
     brandPendingDataUrl = normalizedSrc;
     brandPendingFile = null;
-    brandImagePreview.src = normalizedSrc;
-    brandPreviewContainer.style.display = "block";
+    brandDetectedCardBg = item.cardBg || "";
+    setSelectedBrandFitMode(item.fitMode || "standalone");
+    updateBrandDualPreview(normalizedSrc, false);
 
     if (normalizedSrc && (normalizedSrc.startsWith("http://") || normalizedSrc.startsWith("https://"))) {
       const urlRadio = document.querySelector('input[name="brand-img-source"][value="url"]');
@@ -570,8 +818,8 @@ const __initAdminApp = () => {
       const opt = await optimizeImageFile(file);
       brandPendingFile = file;
       brandPendingDataUrl = opt.dataUrl;
-      brandImagePreview.src = opt.dataUrl;
-      brandPreviewContainer.style.display = "block";
+      brandDetectedCardBg = "";
+      updateBrandDualPreview(opt.dataUrl, true);
       if (!brandNameInput.value.trim()) {
         const rawName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
         brandNameInput.value = rawName.charAt(0).toUpperCase() + rawName.slice(1);
@@ -615,8 +863,10 @@ const __initAdminApp = () => {
       const val = e.target.value.trim();
       if (val) {
         brandPendingDataUrl = val;
-        brandImagePreview.src = val;
-        brandPreviewContainer.style.display = "block";
+        brandDetectedCardBg = "";
+        updateBrandDualPreview(val, true);
+      } else {
+        updateBrandDualPreview("", false);
       }
     });
   }
@@ -684,6 +934,8 @@ const __initAdminApp = () => {
       const editId = brandEditIdInput.value.trim();
       const slug = brandSlugInput.value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       const style = brandScaleStyle.value.trim();
+      const fitMode = getSelectedBrandFitMode();
+      const cardBg = fitMode === "full-card" ? brandDetectedCardBg : "";
       const visible = brandVisibleCheck.checked;
       const makeFirst = brandMakeFirstCheck.checked;
 
@@ -699,6 +951,12 @@ const __initAdminApp = () => {
           list[idx].src = finalSrc;
           list[idx].fallbackSrc = finalSrc;
           list[idx].style = style;
+          list[idx].fitMode = fitMode;
+          if (cardBg) {
+            list[idx].cardBg = cardBg;
+          } else {
+            delete list[idx].cardBg;
+          }
           list[idx].visible = visible;
 
           if (makeFirst && idx !== 0) {
@@ -716,6 +974,8 @@ const __initAdminApp = () => {
           src: finalSrc,
           fallbackSrc: finalSrc,
           style,
+          fitMode,
+          ...(cardBg ? { cardBg } : {}),
           visible,
           order: 1
         };
@@ -929,11 +1189,21 @@ const __initAdminApp = () => {
 
     const brandName = item.name || item.companyName || "Brand Logo";
     const previewSrc = normalizeBrandSrc(item.src || item.fallbackSrc);
+    const isFullCard = item.fitMode === "full-card";
     if (previewTitle) previewTitle.textContent = `Preview: ${brandName}`;
-    if (previewDarkImg) previewDarkImg.src = previewSrc;
+    if (previewDarkImg) {
+      previewDarkImg.src = previewSrc;
+      previewDarkImg.style.padding = "";
+      if (previewDarkImg.parentElement) {
+        previewDarkImg.parentElement.style.background = isFullCard && item.cardBg ? item.cardBg : "";
+      }
+    }
     if (previewLightImg) previewLightImg.src = previewSrc;
 
-    if (item.style) {
+    if (isFullCard) {
+      if (previewDarkImg) previewDarkImg.setAttribute("style", "width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain;");
+      if (previewLightImg) previewLightImg.setAttribute("style", "width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain;");
+    } else if (item.style) {
       if (previewDarkImg) previewDarkImg.setAttribute("style", item.style);
       if (previewLightImg) previewLightImg.setAttribute("style", item.style);
     } else {
@@ -948,6 +1218,7 @@ const __initAdminApp = () => {
       previewMeta.innerHTML = `
         <div><strong>Status:</strong> ${isLive ? '<span style="color:#34d399;font-weight:600;">● Live on Website</span>' : '<span style="color:#fbbf24;font-weight:600;">● Hidden from Website</span>'}</div>
         <div><strong>Position:</strong> #${orderIdx} of ${list.length} logos</div>
+        <div><strong>Fit Mode:</strong> ${isFullCard ? 'Full-Card Branded Artwork' : 'Transparent Standalone Logo'}</div>
         <div><strong>Company ID:</strong> <code>${item.companyId || item.id}</code></div>
       `;
     }

@@ -716,13 +716,23 @@ export default function HomeClient({ initialBrands = [] }) {
                 const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
                 const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
                 const companySlug = b.companyId || b.company_id || "independent";
+                const isFullCard = b.fitMode === "full-card";
                 return (
                   <div
                     key={b.id}
-                    className="brand-marquee-item"
+                    className={
+                      isFullCard
+                        ? "brand-marquee-item brand-fit-fullcard"
+                        : "brand-marquee-item"
+                    }
                     data-brand-id={b.id}
                     onClick={() => router.push(`/portfolio/${companySlug}`)}
-                    style={{ cursor: "pointer" }}
+                    style={{
+                      cursor: "pointer",
+                      ...(isFullCard && b.cardBg
+                        ? { backgroundColor: b.cardBg }
+                        : {}),
+                    }}
                   >
                     <img
                       src={imgSrc}
