@@ -55,8 +55,9 @@
 .project-card {
   --card-rotation: 0deg;
   --card-translate-y: 0px;
-  grid-column: span 12; /* Fallback */
-  
+  grid-column: span 12;
+  /* Fallback */
+
   display: flex;
   flex-direction: column;
   background: rgba(22, 25, 34, 0.7);
@@ -67,18 +68,18 @@
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
   transform: translateY(var(--card-translate-y)) rotate(var(--card-rotation)) translateZ(0);
-  transition: transform 0.6s cubic-bezier(0.25, 1, 0.3, 1), 
-              box-shadow 0.6s cubic-bezier(0.25, 1, 0.3, 1),
-              background-color 0.4s ease,
-              border-color 0.4s ease;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.3, 1),
+    box-shadow 0.6s cubic-bezier(0.25, 1, 0.3, 1),
+    background-color 0.4s ease,
+    border-color 0.4s ease;
   overflow: hidden;
   will-change: transform, box-shadow;
 }
 
 .project-card:hover {
   transform: translateY(calc(var(--card-translate-y) - 18px)) rotate(0deg) scale(1.025) translateZ(0);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 
-              0 0 35px rgba(74, 185, 108, 0.25);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6),
+    0 0 35px rgba(74, 185, 108, 0.25);
   background: rgba(26, 30, 42, 0.85);
   border-color: rgba(74, 185, 108, 0.3);
   z-index: 10;
@@ -86,32 +87,38 @@
 
 /* --- Asymmetrical Sizing & Stagger for Desktop (>= 1024px) --- */
 @media (min-width: 1024px) {
+
   /* Pattern repeat of 6 projects */
   .project-card:nth-child(6n+1) {
     grid-column: span 7;
     --card-rotation: -0.8deg;
     --card-translate-y: 0px;
   }
+
   .project-card:nth-child(6n+2) {
     grid-column: span 5;
     --card-rotation: 1deg;
     --card-translate-y: 50px;
   }
+
   .project-card:nth-child(6n+3) {
     grid-column: span 5;
     --card-rotation: 1.2deg;
     --card-translate-y: 0px;
   }
+
   .project-card:nth-child(6n+4) {
     grid-column: span 7;
     --card-rotation: -1.2deg;
     --card-translate-y: 50px;
   }
+
   .project-card:nth-child(6n+5) {
     grid-column: span 6;
     --card-rotation: 0.6deg;
     --card-translate-y: 0px;
   }
+
   .project-card:nth-child(6n+6) {
     grid-column: span 6;
     --card-rotation: -0.6deg;
@@ -131,18 +138,22 @@
 
 /* Base image sizes by card type */
 .project-card .project-card-image-wrapper {
-  height: 250px; /* Fallback default */
+  height: 250px;
+  /* Fallback default */
 }
 
 @media (min-width: 1024px) {
+
   .project-card:nth-child(6n+1) .project-card-image-wrapper,
   .project-card:nth-child(6n+4) .project-card-image-wrapper {
     height: 360px;
   }
+
   .project-card:nth-child(6n+2) .project-card-image-wrapper,
   .project-card:nth-child(6n+3) .project-card-image-wrapper {
     height: 280px;
   }
+
   .project-card:nth-child(6n+5) .project-card-image-wrapper,
   .project-card:nth-child(6n+6) .project-card-image-wrapper {
     height: 310px;
@@ -195,8 +206,8 @@
   box-shadow: 0 10px 20px rgba(74, 185, 108, 0.3);
   transform: translateY(20px);
   transition: transform 0.5s cubic-bezier(0.25, 1, 0.3, 1),
-              background-color 0.3s ease,
-              box-shadow 0.3s ease;
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .project-card:hover .view-case-study-btn {
@@ -347,17 +358,17 @@
   .portfolio-grid-flat {
     gap: 35px 24px;
   }
-  
+
   .project-card {
     grid-column: span 6;
     --card-rotation: 0deg;
   }
-  
+
   /* Stagger column alternate items vertically to keep dynamic feel */
   .project-card:nth-child(2n) {
     --card-translate-y: 30px;
   }
-  
+
   .project-card .project-card-image-wrapper {
     height: 240px;
   }
@@ -376,7 +387,7 @@
   .portfolio-grid-flat {
     gap: 25px 0;
   }
-  
+
   .project-card {
     grid-column: span 12;
     --card-rotation: 0deg;
@@ -384,22 +395,22 @@
     padding: 14px;
     border-radius: 20px;
   }
-  
+
   .project-card:hover {
     transform: translateY(-8px) scale(1.01) !important;
   }
-  
+
   .project-card .project-card-image-wrapper {
     height: 210px;
     border-radius: 14px;
   }
-  
+
   .project-card-overlay {
     /* Touch friendly fallback: make overlay always slightly visible or show button directly */
     background: rgba(12, 15, 23, 0.4);
     opacity: 1;
   }
-  
+
   .view-case-study-btn {
     transform: translateY(0);
     padding: 10px 20px;
@@ -410,7 +421,7 @@
   .portfolio-header h2.section__header {
     font-size: 2.2rem;
   }
-  
+
   .portfolio-subtitle {
     font-size: 1rem;
     line-height: 1.6;
@@ -441,7 +452,7 @@ body.light-mode .project-card {
 body.light-mode .project-card:hover {
   background: rgba(255, 255, 255, 0.98);
   box-shadow: 0 25px 50px rgba(18, 22, 33, 0.12),
-              0 0 35px rgba(74, 185, 108, 0.2);
+    0 0 35px rgba(74, 185, 108, 0.2);
   border-color: rgba(74, 185, 108, 0.4);
 }
 
@@ -585,10 +596,12 @@ body.light-mode .project-card-logo-container {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+
   #project-details-modal .modal-card {
     padding: 1.5rem !important;
     margin: 15px;
   }
+
   #project-details-modal #detail-active-img {
     max-height: 280px !important;
   }
@@ -604,6 +617,7 @@ body.light-mode #project-details-modal .modal-card {
 body.light-mode #project-details-modal .related-thumbnail {
   border-color: rgba(18, 22, 33, 0.08);
 }
+
 body.light-mode #project-details-modal .related-thumbnail.active {
   border-color: var(--primary-color);
 }
@@ -776,8 +790,8 @@ body.light-mode #project-details-modal .related-thumbnail.active {
   z-index: var(--z-index);
   transform-origin: center center;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s ease;
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
   animation: var(--float-anim) var(--float-dur) infinite ease-in-out;
   animation-delay: var(--float-delay);
 }
@@ -844,27 +858,59 @@ body.light-mode #project-details-modal .related-thumbnail.active {
 
 /* Float Animations Keyframes */
 @keyframes float1 {
-  0% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
-  50% { transform: translate(var(--x), calc(var(--y) - 14px)) rotate(calc(var(--rot) + 1.2deg)); }
-  100% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
+  0% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
+
+  50% {
+    transform: translate(var(--x), calc(var(--y) - 14px)) rotate(calc(var(--rot) + 1.2deg));
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
 }
 
 @keyframes float2 {
-  0% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
-  50% { transform: translate(calc(var(--x) - 6px), calc(var(--y) - 10px)) rotate(calc(var(--rot) - 1.5deg)); }
-  100% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
+  0% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
+
+  50% {
+    transform: translate(calc(var(--x) - 6px), calc(var(--y) - 10px)) rotate(calc(var(--rot) - 1.5deg));
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
 }
 
 @keyframes float3 {
-  0% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
-  50% { transform: translate(calc(var(--x) + 6px), calc(var(--y) - 12px)) rotate(calc(var(--rot) + 0.8deg)); }
-  100% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
+  0% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
+
+  50% {
+    transform: translate(calc(var(--x) + 6px), calc(var(--y) - 12px)) rotate(calc(var(--rot) + 0.8deg));
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
 }
 
 @keyframes float4 {
-  0% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
-  50% { transform: translate(var(--x), calc(var(--y) - 16px)) rotate(calc(var(--rot) - 0.8deg)); }
-  100% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
+  0% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
+
+  50% {
+    transform: translate(var(--x), calc(var(--y) - 16px)) rotate(calc(var(--rot) - 0.8deg));
+  }
+
+  100% {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot));
+  }
 }
 
 /* Featured Case Studies Section */
@@ -904,8 +950,8 @@ body.light-mode #project-details-modal .related-thumbnail.active {
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s ease;
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
 }
 
 .featured-card:hover {
@@ -919,7 +965,7 @@ body.light-mode #project-details-modal .related-thumbnail.active {
   height: 230px;
   width: 100%;
   overflow: hidden;
-  background: rgba(0,0,0,0.2);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .featured-card-cover {
@@ -948,7 +994,7 @@ body.light-mode #project-details-modal .related-thumbnail.active {
   border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .featured-card-logo-badge img {
@@ -1058,7 +1104,7 @@ body.light-mode #project-details-modal .related-thumbnail.active {
   font-weight: 600;
   font-size: 0.95rem;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -1146,8 +1192,8 @@ body:not(.light-mode) .portfolio-title {
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.4s ease;
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
 }
 
 body.light-mode .portfolio-card {
@@ -1177,8 +1223,13 @@ body.light-mode .portfolio-card:hover {
 }
 
 @keyframes cardSkeletonShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .portfolio-card-image {
@@ -1272,10 +1323,12 @@ body.light-mode .portfolio-card:hover {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 20px !important;
   }
+
   .portfolio-header-container {
     margin-bottom: 40px;
     padding-top: 110px;
   }
+
   .portfolio-title {
     font-size: 2.6rem;
   }
@@ -1287,43 +1340,52 @@ body.light-mode .portfolio-card:hover {
     gap: 1.5rem !important;
     width: 100% !important;
   }
+
   .portfolio-grid-container {
     padding: 0 16px 60px 16px;
     width: 100%;
     box-sizing: border-box;
   }
+
   .portfolio-header-container {
     margin-bottom: 30px;
     padding-top: 95px;
     padding-inline: 16px;
   }
+
   .portfolio-title {
     font-size: 2.1rem;
     line-height: 1.2;
   }
+
   .portfolio-desc {
     font-size: 0.92rem;
     line-height: 1.6;
     max-width: 100%;
   }
+
   .portfolio-card {
     width: 100% !important;
     max-width: 100% !important;
     border-radius: 18px !important;
     box-sizing: border-box !important;
   }
+
   .portfolio-card-thumbnail-wrapper {
     height: 220px !important;
     width: 100% !important;
   }
+
   .portfolio-card-body {
     padding: 1.35rem 1.25rem !important;
     gap: 0.9rem !important;
   }
+
   .portfolio-card-title {
     font-size: 1.2rem !important;
     line-height: 1.35 !important;
   }
+
   .portfolio-card-desc {
     font-size: 0.88rem !important;
     line-height: 1.55 !important;
@@ -1332,6 +1394,7 @@ body.light-mode .portfolio-card:hover {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
   .portfolio-card-btn {
     font-size: 0.9rem !important;
     padding: 0.25rem 0 !important;
@@ -1341,6 +1404,7 @@ body.light-mode .portfolio-card:hover {
   #project-details-modal.modal-overlay {
     align-items: flex-end !important;
   }
+
   #project-details-modal .modal-card {
     width: 100% !important;
     max-width: 100% !important;
@@ -1351,6 +1415,7 @@ body.light-mode .portfolio-card:hover {
     transform: translateY(100%) scale(1) !important;
     transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
   }
+
   #project-details-modal.modal-overlay.open .modal-card {
     transform: translateY(0) scale(1) !important;
   }
@@ -1401,7 +1466,7 @@ body.light-mode .portfolio-card:hover {
 
 .brands-marquee-track {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   width: 100%;
   animation: none !important;
@@ -1412,21 +1477,22 @@ body.light-mode .portfolio-card:hover {
 
 .brand-marquee-item {
   width: 100%;
-  height: 105px;
+  height: 104px;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 16px;
-  padding: 1rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
   transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
   user-select: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .brand-marquee-item:hover {
@@ -1437,7 +1503,7 @@ body.light-mode .portfolio-card:hover {
 }
 
 .brand-logo-img {
-  max-height: 52px;
+  max-height: 70px;
   max-width: 85%;
   width: auto;
   height: auto;
@@ -1478,20 +1544,24 @@ body.light-mode .brand-marquee-item:hover {
   .portfolio-brands-container {
     padding: 0 20px;
   }
+
   .portfolio-brands-section .top_clint h5 {
     font-size: 2.3rem;
     margin-bottom: 2.2rem;
   }
+
   .brands-marquee-track {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
+
   .brand-marquee-item {
-    height: 95px;
-    padding: 0.75rem 1rem;
+    height: 98px;
+    padding: 0.85rem 1.25rem;
   }
+
   .brand-logo-img {
-    max-height: 46px;
+    max-height: 64px;
     max-width: 85%;
   }
 }
@@ -1500,24 +1570,29 @@ body.light-mode .brand-marquee-item:hover {
   .portfolio-brands-section {
     padding: 4rem 0;
   }
+
   .portfolio-brands-container {
     padding: 0 16px;
   }
+
   .portfolio-brands-section .top_clint h5 {
     font-size: 2rem;
     margin-bottom: 1.8rem;
   }
+
   .brands-marquee-track {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 12px;
   }
+
   .brand-marquee-item {
-    height: 80px;
-    padding: 0.65rem 0.85rem;
+    height: 88px;
+    padding: 0.75rem 1rem;
     border-radius: 12px;
   }
+
   .brand-logo-img {
-    max-height: 40px;
+    max-height: 58px;
     max-width: 85%;
   }
 }
@@ -1526,29 +1601,29 @@ body.light-mode .brand-marquee-item:hover {
   .portfolio-brands-section {
     padding: 3rem 0;
   }
+
   .portfolio-brands-container {
     padding: 0 12px;
   }
+
   .portfolio-brands-section .top_clint h5 {
     font-size: 1.75rem;
     margin-bottom: 1.5rem;
   }
+
   .brands-marquee-track {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 10px;
   }
+
   .brand-marquee-item {
-    height: 75px;
-    padding: 0.5rem 0.75rem;
+    height: 82px;
+    padding: 0.65rem 0.85rem;
     border-radius: 12px;
   }
+
   .brand-logo-img {
-    max-height: 35px;
+    max-height: 54px;
     max-width: 85%;
   }
 }
-
-
-
-
-
