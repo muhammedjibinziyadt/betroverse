@@ -157,41 +157,15 @@ export default function HomeClient({ initialBrands = [] }) {
 
   const resolveBrandImageSrc = (rawSrc) => {
     if (!rawSrc || typeof rawSrc !== "string") return "";
-    let s = rawSrc.trim().replace(/\\/g, "/");
+    let s = rawSrc.trim();
     if (!s) return "";
     if (/^\/(data:|blob:|https?:)/i.test(s)) {
       s = s.slice(1);
-    }
-    if (/^\/?public\//i.test(s)) {
-      s = "/" + s.replace(/^\/?public\//i, "");
-    }
-    if (
-      s.includes("res.cloudinary.com") &&
-      s.split("?")[0].toLowerCase().endsWith(".svg")
-    ) {
-      s = s.replace("/image/upload/f_auto,q_auto/", "/image/upload/");
     }
     if (s.startsWith("/") || s.startsWith("//") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) {
       return s;
     }
     return `/${s}`;
-  };
-
-  const getBrandCardStyle = (brand) => {
-    const cardStyle = { cursor: "pointer" };
-    const bgColor = brand?.bgColor || brand?.backgroundColor;
-    const bgImage = brand?.bgImage || brand?.backgroundImage;
-    if (bgColor && typeof bgColor === "string") {
-      cardStyle["--brand-card-bg"] = bgColor.trim();
-      cardStyle.backgroundColor = bgColor.trim();
-    }
-    if (bgImage && typeof bgImage === "string") {
-      const resolvedBg = resolveBrandImageSrc(bgImage);
-      if (resolvedBg) {
-        cardStyle.backgroundImage = `url("${resolvedBg}")`;
-      }
-    }
-    return cardStyle;
   };
 
   const parseBrandStyle = (styleStr) => {
@@ -742,14 +716,13 @@ export default function HomeClient({ initialBrands = [] }) {
                 const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
                 const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
                 const companySlug = b.companyId || b.company_id || "independent";
-                const isFullCanvas = Boolean(b.fullCanvas || b.fit === "cover");
                 return (
                   <div
                     key={b.id}
-                    className={`brand-marquee-item${isFullCanvas ? " brand-marquee-item--full" : ""}`}
+                    className="brand-marquee-item"
                     data-brand-id={b.id}
                     onClick={() => router.push(`/portfolio/${companySlug}`)}
-                    style={getBrandCardStyle(b)}
+                    style={{ cursor: "pointer" }}
                   >
                     <img
                       src={imgSrc}
@@ -759,24 +732,13 @@ export default function HomeClient({ initialBrands = [] }) {
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {
-                        const target = e.currentTarget;
-                        const currentSrc = target.getAttribute("src") || "";
-                        if (
-                          currentSrc.includes("res.cloudinary.com") &&
-                          currentSrc.includes("/f_auto,q_auto/") &&
-                          target.dataset.cldRetry !== "1"
-                        ) {
-                          target.dataset.cldRetry = "1";
-                          target.src = currentSrc.replace("/f_auto,q_auto/", "/");
-                          return;
-                        }
                         if (
                           fallbackSrc &&
-                          fallbackSrc !== currentSrc &&
-                          target.dataset.fallbackApplied !== "1"
+                          fallbackSrc !== imgSrc &&
+                          e.currentTarget.dataset.fallbackApplied !== "1"
                         ) {
-                          target.dataset.fallbackApplied = "1";
-                          target.src = fallbackSrc;
+                          e.currentTarget.dataset.fallbackApplied = "1";
+                          e.currentTarget.src = fallbackSrc;
                         }
                       }}
                     />

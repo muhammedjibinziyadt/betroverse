@@ -491,46 +491,21 @@ export async function getAllMedia() {
   );
 }
 
-function escapeRegex(str) {
-  return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export async function getMediaById(idOrFilename) {
-  const raw = (idOrFilename || "").trim();
-  let clean = raw;
-  try {
-    clean = decodeURIComponent(raw).trim();
-  } catch { }
-  const cleanLower = clean.toLowerCase();
-
+  const clean = decodeURIComponent(idOrFilename || "").trim();
   return withMongoResilience(
     async (db) => {
-      const col = db.collection("media_assets");
-      let asset = await col.findOne(
+      const asset = await db.collection("media_assets").findOne(
         {
           $or: [
             { id: clean },
             { filename: clean },
             { storage_path: clean },
             { name: clean },
-            ...(raw !== clean ? [{ filename: raw }, { id: raw }] : []),
           ],
         },
         { projection: { _id: 0 } }
       );
-      if (!asset && clean) {
-        const ciRegex = { $regex: `^${escapeRegex(clean)}$`, $options: "i" };
-        asset = await col.findOne(
-          {
-            $or: [
-              { filename: ciRegex },
-              { name: ciRegex },
-              { storage_path: ciRegex },
-            ],
-          },
-          { projection: { _id: 0 } }
-        );
-      }
       if (asset && !asset.cloudinaryUrl && asset.base64Data) {
         scheduleAutoCloudinarySync(db);
       }
@@ -541,13 +516,7 @@ export async function getMediaById(idOrFilename) {
 
       return (
         list.find(
-          (m) =>
-            m.id === clean ||
-            m.filename === clean ||
-            m.storage_path === clean ||
-            m.name === clean ||
-            (m.filename && m.filename.toLowerCase() === cleanLower) ||
-            (m.name && m.name.toLowerCase() === cleanLower)
+          (m) => m.id === clean || m.filename === clean || m.storage_path === clean
         ) || null
       );
     }

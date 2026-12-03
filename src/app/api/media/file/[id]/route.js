@@ -26,14 +26,7 @@ export async function GET(req, context) {
     }
 
     if (asset.cloudinaryUrl && asset.cloudinaryUrl.startsWith("http")) {
-      let targetUrl = asset.cloudinaryUrl;
-      if (
-        targetUrl.split("?")[0].toLowerCase().endsWith(".svg") &&
-        targetUrl.includes("/image/upload/f_auto,q_auto/")
-      ) {
-        targetUrl = targetUrl.replace("/image/upload/f_auto,q_auto/", "/image/upload/");
-      }
-      return NextResponse.redirect(targetUrl, 302);
+      return NextResponse.redirect(asset.cloudinaryUrl, 302);
     }
 
     if (!asset.base64Data) {
