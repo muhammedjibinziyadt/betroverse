@@ -908,55 +908,67 @@ export default function HomeClient({
         </h6>
 
         <h3 className="section__header">
-          How We Deliver <span>Digital Excellence</span>
+          How We Partner With <span>Ambitious Brands</span>
         </h3>
 
         <div className="process__grid">
           <div className="process__card">
             <div className="process__num">01</div>
             <div className="process__icon">
-              <i className="ri-search-eye-line"></i>
+              <i className="ri-compass-3-line"></i>
             </div>
-            <h4>Discovery &amp; Strategy</h4>
+            <h4>Brand Foundation</h4>
+            <div className="process__audience">
+              For new businesses entering the market.
+            </div>
             <p>
-              We dive deep into your brand, analyze competitors, and outline a
-              customized digital growth roadmap.
+              Market research, positioning, naming, identity, messaging and launch
+              strategy.
             </p>
           </div>
 
           <div className="process__card">
             <div className="process__num">02</div>
             <div className="process__icon">
-              <i className="ri-video-line"></i>
+              <i className="ri-refresh-line"></i>
             </div>
-            <h4>Creative Production</h4>
+            <h4>Brand Transformation</h4>
+            <div className="process__audience">
+              For existing businesses struggling with their market perception.
+            </div>
             <p>
-              Our expert team scripts, films, and edits content that translates your
-              message into visual stories.
+              Brand audit, repositioning, rebranding, communication strategy and
+              relaunch.
             </p>
           </div>
 
           <div className="process__card">
             <div className="process__num">03</div>
             <div className="process__icon">
-              <i className="ri-rocket-line"></i>
+              <i className="ri-line-chart-line"></i>
             </div>
-            <h4>Launch &amp; Distribute</h4>
+            <h4>Brand Growth Retainer</h4>
+            <div className="process__audience">
+              For businesses requiring a long-term marketing partner.
+            </div>
             <p>
-              We launch optimized campaigns across targeted channels to drive maximum
-              reach and engagement.
+              Ongoing strategy, campaigns, creative production, digital marketing
+              and monthly growth reviews.
             </p>
           </div>
 
           <div className="process__card">
             <div className="process__num">04</div>
             <div className="process__icon">
-              <i className="ri-bar-chart-box-line"></i>
+              <i className="ri-team-line"></i>
             </div>
-            <h4>Analyze &amp; Scale</h4>
+            <h4>Outsourced Marketing Department</h4>
+            <div className="process__audience">
+              For premium businesses without an effective internal marketing team.
+            </div>
             <p>
-              We review daily metrics, refine details, and scale successful tactics
-              to double down on your ROI.
+              Complete marketing management, strategic direction, campaign planning,
+              execution and performance accountability.
             </p>
           </div>
         </div>

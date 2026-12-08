@@ -2805,7 +2805,12 @@ h2.contact {
 
   .process__card h4 {
     font-size: 1.15rem !important;
-    margin-bottom: 0.5rem !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  .process__audience {
+    font-size: 0.84rem !important;
+    margin-bottom: 0.55rem !important;
   }
 
   .process__card p {
@@ -3396,16 +3401,18 @@ body.light-mode .loader::before {
 
 .process__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
   margin-top: 4rem;
 }
 
 .process__card {
   background-color: var(--card-clr);
-  padding: 2.5rem 2rem;
+  padding: 2.25rem 1.75rem;
   border-radius: 16px;
   position: relative;
+  display: flex;
+  flex-direction: column;
   transition: border-color 0.28s ease, box-shadow 0.28s ease;
   border: 1px solid rgba(255, 255, 255, 0.03);
   overflow: hidden;
@@ -3471,19 +3478,32 @@ body.light-mode #process .process__card.is-tilt-active {
 }
 
 .process__card h4 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--heading-clr);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
 }
 
 body.light-mode .process__card h4 {
   color: #111827;
 }
 
+.process__audience {
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(74, 185, 108, 0.92);
+  margin-bottom: 0.7rem;
+}
+
+body.light-mode .process__audience {
+  color: #2c8f4c;
+}
+
 .process__card p {
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: 0.92rem;
+  line-height: 1.62;
   color: var(--text-clr);
 }
 
