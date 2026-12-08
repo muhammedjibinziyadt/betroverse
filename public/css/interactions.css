@@ -1,0 +1,383 @@
+/* ==========================================================================
+   Betroverse Unified Interaction System
+   - Reference CTA Button Effect: Bottom-up curved dome sweep + synchronized color/text shift
+   - Coordinated Clickable Card Interactions: Soft emerald glow, gentle lift, calm click/tap press
+   ========================================================================== */
+
+/* Shared setup for primary & secondary CTA buttons */
+.hero-cta-btn,
+.cta-btn,
+.mobile-cta-btn,
+.subscribe__content .btn,
+#home-contact-form .btn,
+.portfolio-btn,
+.portfolio-action-container .btn-3,
+.view-case-study-btn,
+.cs-page-wrapper .cs-cta-btn,
+.cs-page-wrapper .cs-share-btn,
+.submit-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.44s cubic-bezier(0.4, 0, 0.2, 1) 0.03s,
+    border-color 0.44s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.44s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-cta-btn i,
+.cta-btn i,
+.mobile-cta-btn i,
+.subscribe__content .btn i,
+.portfolio-btn i,
+.portfolio-action-container .btn-3 svg,
+.cs-page-wrapper .cs-cta-btn i,
+.cs-page-wrapper .cs-share-btn i {
+  transition:
+    transform 0.36s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.44s cubic-bezier(0.4, 0, 0.2, 1) 0.03s;
+}
+
+/* Bottom-up curved elliptical flood layer matching the reference video */
+.hero-cta-btn::before,
+.cta-btn::before,
+.mobile-cta-btn::before,
+.subscribe__content .btn::before,
+#home-contact-form .btn::before,
+.portfolio-btn::before,
+.portfolio-action-container .btn-3::before,
+.view-case-study-btn::before,
+.cs-page-wrapper .cs-cta-btn::before,
+.cs-page-wrapper .cs-share-btn::before,
+.submit-btn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 102%;
+  width: 145%;
+  height: 225%;
+  border-radius: 50%;
+  transform: translate(-50%, 0);
+  z-index: -1;
+  pointer-events: none;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Primary emerald buttons sweep a deep obsidian-emerald dome with luminous emerald rim */
+.hero-cta-btn::before,
+.cta-btn::before,
+.mobile-cta-btn::before,
+.subscribe__content .btn::before,
+#home-contact-form .btn::before,
+.portfolio-btn-primary::before,
+.portfolio-action-container .btn-3::before,
+.view-case-study-btn::before,
+.cs-page-wrapper .cs-cta-btn.primary::before {
+  background: linear-gradient(180deg, #0d3a20 0%, #061c0f 100%);
+}
+
+/* Secondary / outline / circular / contact buttons sweep bright Betroverse Emerald Green */
+.portfolio-btn-secondary::before,
+.cs-page-wrapper .cs-cta-btn.secondary::before,
+.cs-page-wrapper .cs-share-btn::before,
+.submit-btn::before {
+  background: linear-gradient(180deg, #52cf78 0%, #3ca95e 100%);
+}
+
+/* Neutralize service.css shine bar width on .submit-btn::before so the dome geometry stays exact */
+.submit-btn::before {
+  left: 50% !important;
+  top: 102% !important;
+  width: 145% !important;
+  height: 225% !important;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* ---- Hover Animation (Mouse / Trackpad devices only — prevents mobile sticky hover) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .hero-cta-btn:hover::before,
+  .cta-btn:hover::before,
+  .mobile-cta-btn:hover::before,
+  .subscribe__content .btn:hover::before,
+  #home-contact-form .btn:hover::before,
+  .portfolio-btn:hover::before,
+  .portfolio-action-container .btn-3:hover::before,
+  .view-case-study-btn:hover::before,
+  .cs-page-wrapper .cs-cta-btn:hover::before,
+  .cs-page-wrapper .cs-share-btn:hover::before,
+  .submit-btn:hover::before {
+    transform: translate(-50%, -60%);
+  }
+
+  .submit-btn:hover::before {
+    left: 50% !important;
+    transform: translate(-50%, -60%) !important;
+  }
+
+  /* Synchronized background ring, text color, and subtle lift on Primary CTAs */
+  .hero-cta-btn:hover,
+  .cta-btn:hover,
+  .mobile-cta-btn:hover,
+  .subscribe__content .btn:hover,
+  #home-contact-form .btn:hover,
+  .portfolio-btn-primary:hover,
+  .portfolio-action-container .btn-3:hover,
+  .view-case-study-btn:hover,
+  .cs-page-wrapper .cs-cta-btn.primary:hover {
+    color: #86efac !important;
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 30px rgba(74, 185, 108, 0.45),
+      inset 0 0 0 1.5px rgba(74, 185, 108, 0.92);
+  }
+
+  .hero-cta-btn:hover i,
+  .cta-btn:hover i,
+  .mobile-cta-btn:hover i,
+  .subscribe__content .btn:hover i,
+  .cs-page-wrapper .cs-cta-btn.primary:hover i {
+    color: #86efac !important;
+    transform: translateX(4px);
+  }
+
+  /* Synchronized emerald flood + crisp dark ink text on Secondary / Share / Contact CTAs */
+  .portfolio-btn-secondary:hover,
+  .cs-page-wrapper .cs-cta-btn.secondary:hover,
+  .cs-page-wrapper .cs-share-btn:hover {
+    color: #06160d !important;
+    border-color: #4ab96c !important;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(74, 185, 108, 0.36);
+  }
+
+  .portfolio-btn-secondary:hover i,
+  .cs-page-wrapper .cs-cta-btn.secondary:hover i,
+  .cs-page-wrapper .cs-share-btn:hover i {
+    color: #06160d !important;
+  }
+
+  .submit-btn:hover {
+    color: #06160d !important;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(74, 185, 108, 0.42);
+  }
+}
+
+/* Clear pressed feedback on click / tap across all viewports */
+.hero-cta-btn:active,
+.cta-btn:active,
+.mobile-cta-btn:active,
+.subscribe__content .btn:active,
+#home-contact-form .btn:active,
+.portfolio-btn:active,
+.portfolio-action-container .btn-3:active,
+.view-case-study-btn:active,
+.cs-page-wrapper .cs-cta-btn:active,
+.cs-page-wrapper .cs-share-btn:active,
+.submit-btn:active {
+  transform: translateY(0) scale(0.965) !important;
+  transition-duration: 0.1s !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hero-cta-btn:active::before,
+  .cta-btn:active::before,
+  .mobile-cta-btn:active::before,
+  .subscribe__content .btn:active::before,
+  #home-contact-form .btn:active::before,
+  .portfolio-btn:active::before,
+  .portfolio-action-container .btn-3:active::before,
+  .view-case-study-btn:active::before,
+  .cs-page-wrapper .cs-cta-btn:active::before,
+  .cs-page-wrapper .cs-share-btn:active::before,
+  .submit-btn:active::before {
+    transform: translate(-50%, -60%);
+    transition-duration: 0.14s !important;
+  }
+
+  .portfolio-btn-secondary:active,
+  .cs-page-wrapper .cs-cta-btn.secondary:active,
+  .cs-page-wrapper .cs-share-btn:active,
+  .submit-btn:active {
+    color: #06160d !important;
+    border-color: #4ab96c !important;
+  }
+}
+
+/* ==========================================================================
+   Coordinated Clickable Card Interactions
+   ========================================================================== */
+#services .room__card,
+#process .process__card,
+#brands-section .brand-marquee-item,
+.portfolio-card,
+.project-card,
+.featured-card,
+.cs-page-wrapper .cs-related-card,
+.cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled),
+#contact a.details {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* CSS-driven cards (exclude tilt-controlled transform on #services/#process so rAF stays fluid) */
+#brands-section .brand-marquee-item,
+.portfolio-card,
+.project-card,
+.featured-card,
+.cs-page-wrapper .cs-related-card,
+.cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled),
+#contact a.details {
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.32s ease,
+    box-shadow 0.32s ease,
+    background-color 0.32s ease;
+}
+
+#contact a.details {
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #brands-section .brand-marquee-item:hover,
+  .portfolio-card:hover,
+  .project-card:hover,
+  .featured-card:hover,
+  .cs-page-wrapper .cs-related-card:hover,
+  .cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled):hover,
+  #contact a.details:hover {
+    transform: translateY(-5px) scale(1.01);
+    border-color: rgba(74, 185, 108, 0.55);
+    box-shadow:
+      0 16px 34px rgba(0, 0, 0, 0.38),
+      0 0 22px rgba(74, 185, 108, 0.2);
+  }
+
+  #brands-section .brand-marquee-item:not(.brand-fit-fullcard):hover,
+  #contact a.details:hover {
+    background-color: rgba(74, 185, 108, 0.08);
+  }
+
+  body.light-mode #brands-section .brand-marquee-item:not(.brand-fit-fullcard):hover,
+  body.light-mode .portfolio-card:hover,
+  body.light-mode .cs-page-wrapper .cs-related-card:hover,
+  body.light-mode .cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled):hover {
+    border-color: rgba(74, 185, 108, 0.65);
+    box-shadow:
+      0 14px 30px rgba(17, 24, 39, 0.1),
+      0 0 20px rgba(74, 185, 108, 0.22);
+  }
+
+  /* Synchronize inline card action cue ("View Details" link inside .portfolio-card) */
+  .portfolio-card .portfolio-card-btn,
+  .portfolio-card .portfolio-card-btn i {
+    transition:
+      color 0.28s ease,
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .portfolio-card:hover .portfolio-card-btn {
+    color: #86efac;
+  }
+
+  .portfolio-card:hover .portfolio-card-btn i {
+    transform: translateX(5px);
+  }
+}
+
+/* Override sticky CSS card hover on touch screens */
+@media (hover: none), (pointer: coarse) {
+  #brands-section .brand-marquee-item:hover,
+  .portfolio-card:hover,
+  .project-card:hover,
+  .featured-card:hover,
+  .cs-page-wrapper .cs-related-card:hover,
+  .cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled):hover,
+  #contact a.details:hover {
+    transform: none;
+  }
+}
+
+/* Calm pressed feedback for clickable cards on click / tap */
+#services .room__card:active,
+#process .process__card:active,
+#brands-section .brand-marquee-item:active,
+.portfolio-card:active,
+.project-card:active,
+.featured-card:active,
+.cs-page-wrapper .cs-related-card:active,
+.cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled):active,
+#contact a.details:active {
+  transform: translateY(-1px) scale(0.985) !important;
+  border-color: rgba(74, 185, 108, 0.68) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(74, 185, 108, 0.24) !important;
+  transition-duration: 0.12s !important;
+}
+
+/* ---- Accessibility: Respect prefers-reduced-motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-btn,
+  .cta-btn,
+  .mobile-cta-btn,
+  .subscribe__content .btn,
+  #home-contact-form .btn,
+  .portfolio-btn,
+  .portfolio-action-container .btn-3,
+  .view-case-study-btn,
+  .cs-page-wrapper .cs-cta-btn,
+  .cs-page-wrapper .cs-share-btn,
+  .submit-btn,
+  .hero-cta-btn::before,
+  .cta-btn::before,
+  .mobile-cta-btn::before,
+  .subscribe__content .btn::before,
+  #home-contact-form .btn::before,
+  .portfolio-btn::before,
+  .portfolio-action-container .btn-3::before,
+  .view-case-study-btn::before,
+  .cs-page-wrapper .cs-cta-btn::before,
+  .cs-page-wrapper .cs-share-btn::before,
+  .submit-btn::before,
+  #brands-section .brand-marquee-item,
+  .portfolio-card,
+  .project-card,
+  .featured-card,
+  .cs-page-wrapper .cs-related-card,
+  .cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled),
+  #contact a.details {
+    transition: none !important;
+  }
+
+  .hero-cta-btn:hover,
+  .cta-btn:hover,
+  .mobile-cta-btn:hover,
+  .subscribe__content .btn:hover,
+  #home-contact-form .btn:hover,
+  .portfolio-btn:hover,
+  .portfolio-action-container .btn-3:hover,
+  .view-case-study-btn:hover,
+  .cs-page-wrapper .cs-cta-btn:hover,
+  .cs-page-wrapper .cs-share-btn:hover,
+  .submit-btn:hover,
+  #brands-section .brand-marquee-item:hover,
+  .portfolio-card:hover,
+  .project-card:hover,
+  .featured-card:hover,
+  .cs-page-wrapper .cs-related-card:hover,
+  .cs-page-wrapper .cs-nav-card:not(.cs-nav-disabled):hover,
+  #contact a.details:hover,
+  .hero-cta-btn:active,
+  .cta-btn:active,
+  .submit-btn:active,
+  .portfolio-card:active,
+  #brands-section .brand-marquee-item:active {
+    transform: none !important;
+  }
+}

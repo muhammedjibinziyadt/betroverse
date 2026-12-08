@@ -9,6 +9,13 @@ export function attachInteractiveCardTilt(
     return () => {};
   }
 
+  if (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return () => {};
+  }
+
   const cards = Array.from(document.querySelectorAll(selector));
   if (cards.length === 0) {
     return () => {};
@@ -49,38 +56,20 @@ export function attachInteractiveCardTilt(
     };
 
     const step = (now) => {
-      let wobbleZ = 0;
-      let wobbleRx = 0;
-      if (state.wobbleStartTime > 0) {
-        const elapsed = (now - state.wobbleStartTime) / 1000;
-        if (elapsed < 0.55) {
-          const decay = Math.exp(-elapsed * 6.5);
-          wobbleZ = Math.sin(elapsed * 28) * decay * state.wobbleAmp;
-          wobbleRx =
-            Math.sin(elapsed * 22 + 0.7) * decay * (state.wobbleAmp * 0.75);
-        } else {
-          state.wobbleStartTime = 0;
-        }
-      }
-
-      const ease = state.active ? 0.2 : 0.14;
+      const ease = state.active ? 0.18 : 0.14;
       state.rx += (state.targetRx - state.rx) * ease;
       state.ry += (state.targetRy - state.ry) * ease;
       state.lift += (state.targetLift - state.lift) * ease;
       state.scale += (state.targetScale - state.scale) * ease;
 
-      const totalRx = state.rx + wobbleRx;
       card.style.transform = `perspective(950px) translateY(${state.lift.toFixed(
         2
-      )}px) rotateX(${totalRx.toFixed(2)}deg) rotateY(${state.ry.toFixed(
+      )}px) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(
         2
-      )}deg) rotateZ(${wobbleZ.toFixed(2)}deg) scale(${state.scale.toFixed(
-        4
-      )})`;
+      )}deg) scale(${state.scale.toFixed(4)})`;
 
       const settled =
         !state.active &&
-        state.wobbleStartTime === 0 &&
         Math.abs(state.rx) < 0.02 &&
         Math.abs(state.ry) < 0.02 &&
         Math.abs(state.lift) < 0.05 &&
@@ -129,11 +118,9 @@ export function attachInteractiveCardTilt(
       card.style.willChange = "transform";
       card.classList.add("is-tilt-active");
       state.active = true;
-      state.targetLift = -6;
-      state.targetScale = 1.018;
-      state.wobbleStartTime = performance.now();
-      state.wobbleAmp = 2.2;
-      computeTilt(e.clientX, e.clientY, 8.5);
+      state.targetLift = -5;
+      state.targetScale = 1.01;
+      computeTilt(e.clientX, e.clientY, 2.4);
       startLoop();
     };
 
@@ -160,9 +147,9 @@ export function attachInteractiveCardTilt(
         card.classList.add("is-tilt-active");
         state.active = true;
       }
-      state.targetLift = -6;
-      state.targetScale = 1.018;
-      computeTilt(e.clientX, e.clientY, 8.5);
+      state.targetLift = -5;
+      state.targetScale = 1.01;
+      computeTilt(e.clientX, e.clientY, 2.4);
       startLoop();
     };
 
@@ -173,21 +160,33 @@ export function attachInteractiveCardTilt(
     };
 
     const onPointerDown = (e) => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType !== "touch") {
+        state.targetLift = -1;
+        state.targetScale = 0.985;
+        startLoop();
+        return;
+      }
       clearTapTimer();
       card.style.transition = "";
       card.style.willChange = "transform";
       state.touchStart = { x: e.clientX, y: e.clientY, moved: false };
       state.active = true;
-      state.targetLift = -2;
+      state.targetLift = -1;
       state.targetScale = 0.985;
-      computeTilt(e.clientX, e.clientY, 5);
+      computeTilt(e.clientX, e.clientY, 1.5);
       card.classList.add("is-tilt-active");
       startLoop();
     };
 
     const onPointerUp = (e) => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType !== "touch") {
+        if (state.active) {
+          state.targetLift = -5;
+          state.targetScale = 1.01;
+          startLoop();
+        }
+        return;
+      }
       const wasTap = state.touchStart && !state.touchStart.moved;
       state.touchStart = null;
       if (!wasTap) {
@@ -196,11 +195,9 @@ export function attachInteractiveCardTilt(
         return;
       }
       state.active = true;
-      state.targetLift = -5;
-      state.targetScale = 1.015;
-      state.wobbleStartTime = performance.now();
-      state.wobbleAmp = 2.4;
-      computeTilt(e.clientX, e.clientY, 6);
+      state.targetLift = -3;
+      state.targetScale = 1.008;
+      computeTilt(e.clientX, e.clientY, 1.5);
       card.classList.add("is-tilt-active");
       startLoop();
 
@@ -208,7 +205,7 @@ export function attachInteractiveCardTilt(
       state.tapResetTimer = setTimeout(() => {
         resetTargets();
         startLoop();
-      }, 280);
+      }, 220);
     };
 
     const onPointerCancel = () => {
