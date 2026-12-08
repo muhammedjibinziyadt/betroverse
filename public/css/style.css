@@ -3007,49 +3007,142 @@ h2.contact {
     display: flex !important;
   }
 
-  /* Process Section - Single-Column Stack */
+  /* Process Section - Mobile Vertical Timeline */
   #process {
-    padding: 3rem 0;
+    padding: 3.5rem 1.25rem 4rem 1.25rem;
     width: 100%;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
     box-sizing: border-box;
   }
 
-  .process__grid {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 1.25rem !important;
-    margin-top: 2rem !important;
+  #process .process__grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin-top: 2.25rem !important;
     width: 100% !important;
+    position: relative;
   }
 
-  .process__card {
+  #process .process__card {
+    position: relative !important;
     width: 100% !important;
-    padding: 2rem 1.5rem !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 2.35rem 2.65rem !important;
     box-sizing: border-box !important;
-    border-radius: 16px !important;
+    overflow: visible !important;
   }
 
-  .process__num {
-    font-size: 2.5rem !important;
-    top: 1.25rem !important;
-    right: 1.25rem !important;
+  #process .process__card:last-child {
+    padding-bottom: 0.25rem !important;
   }
 
-  .process__card h4 {
-    font-size: 1.15rem !important;
-    margin-bottom: 0.45rem !important;
+  #process .process__card:hover,
+  #process .process__card.is-tilt-active,
+  body.light-mode #process .process__card,
+  body.light-mode #process .process__card:hover,
+  body.light-mode #process .process__card.is-tilt-active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
   }
 
-  .process__audience {
-    font-size: 0.84rem !important;
-    margin-bottom: 0.55rem !important;
+  #process .process__card::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.22rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #0a120d;
+    border: 2px solid rgba(78, 200, 115, 0.36);
+    box-shadow: 0 0 0 4px rgba(5, 8, 7, 0.9);
+    z-index: 2;
+    box-sizing: border-box;
   }
 
-  .process__card p {
-    font-size: 0.9rem !important;
-    line-height: 1.6 !important;
+  #process .process__card.is-active-step::before {
+    background: #4ec873;
+    border-color: #4ec873;
+    box-shadow:
+      0 0 0 5px rgba(78, 200, 115, 0.2),
+      0 0 16px rgba(78, 200, 115, 0.6);
+  }
+
+  #process .process__card:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 1.5rem;
+    bottom: -0.25rem;
+    width: 2px;
+    background: rgba(78, 200, 115, 0.22);
+    z-index: 1;
+  }
+
+  #process .process__card.is-active-step:not(:last-child)::after {
+    background: linear-gradient(
+      180deg,
+      rgba(78, 200, 115, 0.85) 0%,
+      rgba(78, 200, 115, 0.24) 100%
+    );
+  }
+
+  #process .process__num,
+  #process .process__icon {
+    display: none !important;
+  }
+
+  #process .process__step-label {
+    display: inline-block !important;
+    font-family: "Poppins", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #4ec873;
+    margin-bottom: 0.4rem;
+    line-height: 1.2;
+  }
+
+  #process .process__card h4 {
+    font-family: "Barlow Condensed", "Poppins", sans-serif !important;
+    font-size: clamp(1.42rem, 5.2vw, 1.72rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.03em;
+    line-height: 1.14 !important;
+    color: #ffffff !important;
+    margin: 0 0 0.5rem 0 !important;
+  }
+
+  #process .process__card p {
+    font-size: 0.94rem !important;
+    line-height: 1.62 !important;
+    color: rgba(229, 231, 235, 0.78) !important;
+    margin: 0 !important;
+  }
+
+  body.light-mode #process .process__card::before {
+    background: #ffffff;
+    box-shadow: 0 0 0 4px #ffffff;
+  }
+
+  body.light-mode #process .process__card.is-active-step::before {
+    background: #4ec873;
+    box-shadow:
+      0 0 0 5px rgba(78, 200, 115, 0.22),
+      0 0 14px rgba(78, 200, 115, 0.45);
+  }
+
+  body.light-mode #process .process__card h4 {
+    color: #111827 !important;
+  }
+
+  body.light-mode #process .process__card p {
+    color: #4b5563 !important;
   }
 
   /* Pricing Section - Single-Column Stack */
@@ -3695,6 +3788,10 @@ body.light-mode #process .process__card.is-tilt-active {
   justify-content: center;
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
+}
+
+.process__step-label {
+  display: none;
 }
 
 .process__card h4 {

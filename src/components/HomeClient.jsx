@@ -964,18 +964,16 @@ export default function HomeClient({
         </h3>
 
         <div className="process__grid">
-          <div className="process__card">
+          <div className="process__card is-active-step">
             <div className="process__num">01</div>
             <div className="process__icon">
               <i className="ri-compass-3-line"></i>
             </div>
-            <h4>Brand Foundation</h4>
-            <div className="process__audience">
-              For new businesses entering the market.
-            </div>
+            <span className="process__step-label">STEP 01</span>
+            <h4>DISCOVERY AND STRATEGY</h4>
             <p>
-              Market research, positioning, naming, identity, messaging and launch
-              strategy.
+              Understand the business, explore the market, uncover opportunities,
+              and establish a distinctive brand position and strategic direction.
             </p>
           </div>
 
@@ -984,13 +982,11 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-refresh-line"></i>
             </div>
-            <h4>Brand Transformation</h4>
-            <div className="process__audience">
-              For existing businesses struggling with their market perception.
-            </div>
+            <span className="process__step-label">STEP 02</span>
+            <h4>CREATIVE PRODUCTION</h4>
             <p>
-              Brand audit, repositioning, rebranding, communication strategy and
-              relaunch.
+              Transform strategy into powerful identities, exceptional content,
+              and meaningful digital experiences.
             </p>
           </div>
 
@@ -999,13 +995,11 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-line-chart-line"></i>
             </div>
-            <h4>Brand Growth Retainer</h4>
-            <div className="process__audience">
-              For businesses requiring a long-term marketing partner.
-            </div>
+            <span className="process__step-label">STEP 03</span>
+            <h4>LAUNCH AND DISTRIBUTE</h4>
             <p>
-              Ongoing strategy, campaigns, creative production, digital marketing
-              and monthly growth reviews.
+              Connect your brand with the right audiences through intelligent
+              campaigns and purposeful communication.
             </p>
           </div>
 
@@ -1014,13 +1008,11 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-team-line"></i>
             </div>
-            <h4>Outsourced Marketing Department</h4>
-            <div className="process__audience">
-              For premium businesses without an effective internal marketing team.
-            </div>
+            <span className="process__step-label">STEP 04</span>
+            <h4>ANALYSE AND SCALE</h4>
             <p>
-              Complete marketing management, strategic direction, campaign planning,
-              execution and performance accountability.
+              Measure performance, refine strategies, and unlock new
+              possibilities for sustained growth.
             </p>
           </div>
         </div>
