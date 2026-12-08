@@ -774,9 +774,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Personal Branding</h4>
                 <p>
-                  Build a powerful personal identity through strategic branding,
-                  professional content creation and digital storytelling that helps
-                  individuals establish credibility and connect with their audience.
+                  Build a strong personal identity and stand out in your industry.
                 </p>
               </div>
             </div>
@@ -789,9 +787,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Social Media</h4>
                 <p>
-                  Complete social media management, creative content development and
-                  strategic campaigns designed to increase engagement, grow your
-                  audience and strengthen your online presence.
+                  Creative content and campaigns that grow your online presence.
                 </p>
               </div>
             </div>
@@ -804,9 +800,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Performance Marketing</h4>
                 <p>
-                  Data-driven advertising campaigns and targeted marketing
-                  strategies designed to generate quality leads, increase
-                  conversions and maximise business growth.
+                  Data-driven ads that generate leads and measurable results.
                 </p>
               </div>
             </div>
@@ -819,9 +813,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Logo Branding</h4>
                 <p>
-                  Professional logo design and complete visual identity solutions
-                  that communicate your brand&apos;s personality and create a
-                  memorable impression.
+                  Unique logos and visual identities that make brands memorable.
                 </p>
               </div>
             </div>
@@ -834,9 +826,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Web &amp; App Development</h4>
                 <p>
-                  Modern, responsive website and application development solutions
-                  designed to improve user experience, strengthen your digital
-                  presence and support business growth.
+                  Modern, responsive websites and apps built for your business.
                 </p>
               </div>
             </div>
@@ -849,9 +839,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>AI Reels</h4>
                 <p>
-                  Creative AI-powered reels, engaging short-form videos and
-                  innovative visual storytelling designed to capture attention and
-                  promote your brand across digital platforms.
+                  AI-powered videos that bring creative ideas to life.
                 </p>
               </div>
             </div>
@@ -864,9 +852,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Influencer Marketing</h4>
                 <p>
-                  Strategic influencer collaborations and creator-led campaigns that
-                  expand brand awareness, build audience trust and increase customer
-                  engagement.
+                  Connect with the right creators to grow brand awareness.
                 </p>
               </div>
             </div>
@@ -879,8 +865,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Brand Promotional Videos</h4>
                 <p>
-                  Engaging promotional videos that highlight your brand, products,
-                  or campaigns — designed to grab attention and drive conversions.
+                  Engaging videos that showcase your brand and services.
                 </p>
               </div>
             </div>
@@ -893,9 +878,7 @@ export default function HomeClient({
               <div className="room__card__details">
                 <h4>Product Shoot Videos</h4>
                 <p>
-                  High-quality product videos that focus on details, features, and
-                  benefits, helping customers understand and connect with your
-                  products.
+                  Professional product visuals that capture attention and drive sales.
                 </p>
               </div>
             </div>
