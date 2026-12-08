@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
@@ -25,6 +25,8 @@ export default function HomeClient({
   const [scrolled, setScrolled] = useState(false);
   const [preloaderHidden, setPreloaderHidden] = useState(true);
   const [activeNav, setActiveNav] = useState("#home");
+  const [aboutVisible, setAboutVisible] = useState(false);
+  const aboutRef = useRef(null);
 
   // Contact Form State
   const [contactName, setContactName] = useState("");
@@ -98,6 +100,30 @@ export default function HomeClient({
     );
     const cleanupSectionTypewriter = attachSectionTypewriter();
 
+    // Scoped scroll-reveal observer for About Us section
+    let aboutObserver = null;
+    const aboutEl = aboutRef.current;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion || typeof window.IntersectionObserver !== "function") {
+      setAboutVisible(true);
+    } else if (aboutEl) {
+      aboutObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              setAboutVisible(true);
+              if (aboutObserver) aboutObserver.disconnect();
+            }
+          });
+        },
+        { root: null, rootMargin: "0px 0px -60px 0px", threshold: 0.08 }
+      );
+      aboutObserver.observe(aboutEl);
+    }
+
     if (typeof window !== "undefined" && typeof window.ScrollReveal !== "undefined") {
       initScrollReveal();
     }
@@ -106,6 +132,7 @@ export default function HomeClient({
       clearTimeout(timer);
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
+      if (aboutObserver) aboutObserver.disconnect();
       if (channel) channel.close();
       cleanupCardTilt();
       cleanupSectionTypewriter();
@@ -131,8 +158,6 @@ export default function HomeClient({
         mobile: true,
       };
       const sr = window.ScrollReveal();
-      sr.reveal(".about_left", { ...opt, delay: 150 });
-      sr.reveal(".about_right ul li", { ...opt, interval: 80 });
       const clearCardRevealStyles = (el) => {
         el.style.transform = "";
         el.style.transition = "";
@@ -625,66 +650,112 @@ export default function HomeClient({
       </header>
 
       {/* ABOUT */}
-      <section id="about">
-        <div className="about_container">
-          <div className="about_items">
-            <div className="about_left">
-              <h4>Something About Us</h4>
-              <h3>
-                We made a Promise{" "}
-                <span>Increasing</span>{" "}
-                your Business&apos;s Ability to{" "}
-                <span>Succeed</span>
-              </h3>
-              <p className="about_intro_desc">
-                Started with a vision to make marketing simple and effective, today
-                we serve.
+      <section
+        id="about"
+        ref={aboutRef}
+        className={`about-ref-section${aboutVisible ? " is-inview" : ""}`}
+      >
+        <div className="about-ref-container">
+          <div className="about-ref-header">
+            <div className="about-ref-label">
+              <span className="about-label-dot" aria-hidden="true"></span>
+              <span>THE BETROVERSE PHILOSOPHY</span>
+            </div>
+
+            <h2
+              className="about-ref-heading"
+              aria-label="Ordinary Is Not Our Ambition."
+            >
+              <span className="about-word" style={{ "--word-idx": 0 }}>Ordinary</span>{" "}
+              <span className="about-word about-word-accent" style={{ "--word-idx": 1 }}>Is</span>{" "}
+              <span className="about-word about-word-accent" style={{ "--word-idx": 2 }}>Not</span>{" "}
+              <span className="about-word about-word-accent" style={{ "--word-idx": 3 }}>Our</span>{" "}
+              <span className="about-word about-word-accent" style={{ "--word-idx": 4 }}>Ambition.</span>
+            </h2>
+
+            <div className="about-ref-intro">
+              <p>
+                We believe great brands are not built by following trends. They are
+                built by challenging conventions, defining new perspectives, and
+                creating lasting relevance.
               </p>
+              <p>
+                At BetroVerse, we transform business ambitions into powerful brand
+                experiences. Through strategic thinking, creative excellence, and
+                digital innovation, we help businesses discover their identity,
+                strengthen their influence, and unlock new opportunities.
+              </p>
+              <div className="about-ref-statements">
+                <p className="about-statement-muted">
+                  We are not here to simply market your business.
+                </p>
+                <p className="about-statement-highlight">
+                  We are here to redefine what your brand can become.
+                </p>
+              </div>
             </div>
+          </div>
 
-            <div className="about_right">
-              <ul>
-                <li>
-                  <div className="left">
-                    <img src="/images/pen-tool.png" alt="Our Story" className="icon" />
-                  </div>
-                  <div className="right">
-                    <h5>Our Story</h5>
-                    <p>
-                      Started with a vision to make marketing simple and effective,
-                      today we serve businesses across industries with customized
-                      solutions.
-                    </p>
-                  </div>
-                </li>
+          <div className="about-pillars-grid">
+            <article className="about-pillar-card" style={{ "--card-idx": 0 }}>
+              <div className="about-pillar-top">
+                <span className="about-pillar-tag">01 — OUR STORY</span>
+                <span className="about-pillar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                    <path d="M2 2l7.586 7.586" />
+                    <circle cx="11" cy="11" r="2" />
+                  </svg>
+                </span>
+              </div>
+              <h3 className="about-pillar-title">Born to Challenge the Ordinary.</h3>
+              <p className="about-pillar-desc">
+                BetroVerse was founded on a simple belief: ambitious businesses
+                deserve extraordinary thinking. We bring strategy, creativity, and
+                technology together to build brands with purpose, personality, and
+                the potential to transcend boundaries.
+              </p>
+            </article>
 
-                <li>
-                  <div className="left">
-                    <img src="/images/inspiration.png" alt="Mission" className="icon" />
-                  </div>
-                  <div className="right">
-                    <h5>Mission</h5>
-                    <p>
-                      To empower brands with high-quality digital strategies that
-                      deliver measurable results.
-                    </p>
-                  </div>
-                </li>
+            <article className="about-pillar-card" style={{ "--card-idx": 1 }}>
+              <div className="about-pillar-top">
+                <span className="about-pillar-tag">02 — OUR MISSION</span>
+                <span className="about-pillar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="5" />
+                    <circle cx="12" cy="12" r="1.5" />
+                  </svg>
+                </span>
+              </div>
+              <h3 className="about-pillar-title">Turn Ambition Into Impact.</h3>
+              <p className="about-pillar-desc">
+                To empower businesses through transformative brand strategies,
+                distinctive creative experiences, and intelligent growth solutions
+                that deliver meaningful and lasting value.
+              </p>
+            </article>
 
-                <li>
-                  <div className="left">
-                    <img src="/images/plan.png" alt="Vision" className="icon" />
-                  </div>
-                  <div className="right">
-                    <h5>Vision</h5>
-                    <p>
-                      To be a global leader in digital marketing solutions,
-                      transforming businesses into digital success stories.
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </div>
+            <article className="about-pillar-card" style={{ "--card-idx": 2 }}>
+              <div className="about-pillar-top">
+                <span className="about-pillar-tag">03 — OUR VISION</span>
+                <span className="about-pillar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </span>
+              </div>
+              <h3 className="about-pillar-title">
+                Shape Brands. Influence Markets. Inspire the Future.
+              </h3>
+              <p className="about-pillar-desc">
+                To become a globally recognized brand strategy and growth
+                consultancy, shaping the next generation of influential and
+                forward-thinking businesses.
+              </p>
+            </article>
           </div>
         </div>
       </section>
