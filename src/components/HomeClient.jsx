@@ -252,7 +252,7 @@ export default function HomeClient({
       </div>
 
       {/* HEADER */}
-      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
+      <header className={`site-header hero-site-header${scrolled ? " scrolled" : ""}`}>
         <div className="header-container">
           <div className="logo-container">
             <a href="#home" className="logo-link">
@@ -306,16 +306,26 @@ export default function HomeClient({
             </ul>
           </nav>
 
-          <div className="header-actions">
+          <div className="header-actions hero-header-actions">
             <a
               href="https://wa.me/916282528914"
               target="_blank"
               rel="noopener noreferrer"
-              className="cta-btn"
+              className="hero-wa-circle-btn"
+              aria-label="Chat on WhatsApp"
+              onClick={() => trackWhatsAppClick("home_header_whatsapp_circle")}
+            >
+              <i className="ri-whatsapp-line" aria-hidden="true"></i>
+            </a>
+
+            <a
+              href="https://wa.me/916282528914"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-sweep-btn hero-header-cta"
               onClick={() => trackWhatsAppClick("home_header_get_started")}
             >
-              <span>Get Started</span>
-              <i className="ri-arrow-right-line"></i>
+              <span className="hero-btn-label">Get Started</span>
             </a>
 
             <button
@@ -434,46 +444,161 @@ export default function HomeClient({
       </header>
 
       {/* HERO / HOME */}
-      <header
-        className="section__container header__container hero-workspace"
-        id="home"
-      >
+      <header className="hero-ref-section" id="home">
+        <div className="hero-ref-backdrop" aria-hidden="true">
+          <div className="hero-ref-ambient-glow"></div>
 
-        <div className="hero-workspace-inner">
-          <h2>
-            <img
-              className="bg0"
-              src="/images/bag.png"
-              alt="Bag"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
+          {/* Concentric thin orbital rings */}
+          <div className="hero-ref-orbits">
+            <span className="hero-orbit-ring orbit-1"></span>
+            <span className="hero-orbit-ring orbit-2"></span>
+            <span className="hero-orbit-ring orbit-3"></span>
+          </div>
+
+          {/* Left glowing emerald multi-point starburst */}
+          <svg
+            className="hero-deco hero-deco-burst"
+            viewBox="0 0 120 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="betroBurstGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#86f5aa" />
+                <stop offset="55%" stopColor="#4ec873" />
+                <stop offset="100%" stopColor="#1b7439" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M60 4 L71 31 L98 16 L84 44 L115 56 L86 69 L101 97 L72 86 L60 116 L48 86 L19 97 L34 69 L5 56 L36 44 L22 16 L49 31 Z"
+              fill="url(#betroBurstGrad)"
             />
-            Growing Brands Beyond Boundaries
-          </h2>
+          </svg>
 
-          <h1 className="fancyPants">
-            <span>Digital</span> Excellence{" "}
-            <br />
-            for <span>Every Business</span>
+          {/* Upper-right subtle 4-point white sparkle */}
+          <svg
+            className="hero-deco hero-deco-sparkle"
+            viewBox="0 0 36 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M18 0 C19.5 13 23 16.5 36 18 C23 19.5 19.5 23 18 36 C16.5 23 13 19.5 0 18 C13 16.5 16.5 13 18 0 Z"
+              fill="#ffffff"
+            />
+          </svg>
+
+          {/* Lower-right glowing 4-point emerald diamond star */}
+          <svg
+            className="hero-deco hero-deco-star"
+            viewBox="0 0 120 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="betroStarGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#7cf2a1" />
+                <stop offset="52%" stopColor="#4ec873" />
+                <stop offset="100%" stopColor="#1f7b3e" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M60 4 C64 42 78 56 116 60 C78 64 64 78 60 116 C56 78 42 64 4 60 C42 56 56 42 60 4 Z"
+              fill="url(#betroStarGrad)"
+            />
+          </svg>
+        </div>
+
+        <div className="hero-ref-inner">
+          <div className="hero-ref-badge">
+            <span className="hero-badge-dot" aria-hidden="true"></span>
+            <span>Growing brands beyond boundaries</span>
+          </div>
+
+          <h1 className="hero-ref-heading" aria-label="DIGITAL EXCELLENCE FOR EVERY BUSINESS">
+            <span className="hero-heading-line">
+              <span className="hero-word" style={{ "--word-idx": 0 }}>DIGITAL</span>{" "}
+              <span className="hero-word" style={{ "--word-idx": 1 }}>EXCELLENCE</span>{" "}
+              <span className="hero-word" style={{ "--word-idx": 2 }}>FOR</span>
+            </span>
+            <span className="hero-heading-line">
+              <span className="hero-word" style={{ "--word-idx": 3 }}>EVERY</span>{" "}
+              <span className="hero-word" style={{ "--word-idx": 4 }}>BUSINESS</span>
+            </span>
           </h1>
 
-          <p>
-            Our team blends creativity and technology to build impactful digital
-            campaigns that take your brand beyond the competition.
+          <p className="hero-ref-description">
+            Our team blends creativity and technology to build digital campaigns
+            that take your brand beyond the competition.
           </p>
 
-          <div className="header__btns">
+          <div className="hero-ref-actions">
             <a
               href="https://wa.me/916282528914"
               target="_blank"
               rel="noopener noreferrer"
-              className="hero-cta-btn"
+              className="hero-sweep-btn hero-ref-cta-primary"
               onClick={() => trackWhatsAppClick("home_hero_lets_talk")}
             >
-              <span>Let&apos;s Talk</span>
-              <i className="ri-arrow-right-line"></i>
+              <span className="hero-btn-label">Let&apos;s Talk &rarr;</span>
             </a>
+
+            <a
+              href="#services"
+              className="hero-sweep-btn hero-ref-cta-secondary"
+            >
+              <span className="hero-btn-label">Explore Services</span>
+            </a>
+          </div>
+
+          <a
+            href="#about"
+            className="hero-scroll-down-btn"
+            aria-label="Scroll to About section"
+          >
+            <i className="ri-arrow-down-line" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        {/* Bottom tilted emerald scrolling marquee strip */}
+        <div className="hero-marquee-ribbon" aria-hidden="true">
+          <div className="hero-ribbon-track">
+            <div className="hero-ribbon-group">
+              <span>BRAND PROMOTIONAL VIDEOS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PERSONAL BRANDING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>SOCIAL MEDIA MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PERFORMANCE MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>WEB &amp; APP DEVELOPMENT</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>AI REELS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>INFLUENCER MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PRODUCT SHOOT VIDEOS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+            </div>
+            <div className="hero-ribbon-group">
+              <span>BRAND PROMOTIONAL VIDEOS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PERSONAL BRANDING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>SOCIAL MEDIA MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PERFORMANCE MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>WEB &amp; APP DEVELOPMENT</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>AI REELS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>INFLUENCER MARKETING</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+              <span>PRODUCT SHOOT VIDEOS</span>
+              <span className="hero-ribbon-star">&#10022;</span>
+            </div>
           </div>
         </div>
       </header>
