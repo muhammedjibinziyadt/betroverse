@@ -26,7 +26,19 @@ export default function HomeClient({
   const [preloaderHidden, setPreloaderHidden] = useState(true);
   const [activeNav, setActiveNav] = useState("#home");
   const [aboutVisible, setAboutVisible] = useState(false);
+  const [activeStars, setActiveStars] = useState({
+    burst: false,
+    star: false,
+    sparkle: false,
+  });
   const aboutRef = useRef(null);
+
+  const toggleHeroStar = (key) => {
+    setActiveStars((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
 
   // Contact Form State
   const [contactName, setContactName] = useState("");
@@ -478,68 +490,181 @@ export default function HomeClient({
 
       {/* HERO / HOME */}
       <header className="hero-ref-section" id="home">
-        <div className="hero-ref-backdrop" aria-hidden="true">
-          <div className="hero-ref-ambient-glow"></div>
+        <div className="hero-ref-backdrop">
+          <div className="hero-ref-ambient-glow" aria-hidden="true"></div>
 
           {/* Concentric thin orbital rings */}
-          <div className="hero-ref-orbits">
+          <div className="hero-ref-orbits" aria-hidden="true">
             <span className="hero-orbit-ring orbit-1"></span>
             <span className="hero-orbit-ring orbit-2"></span>
             <span className="hero-orbit-ring orbit-3"></span>
           </div>
 
-          {/* Left glowing emerald multi-point starburst */}
-          <svg
-            className="hero-deco hero-deco-burst"
-            viewBox="0 0 120 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+          {/* Left 3D emerald multi-point starburst (click/tap to float) */}
+          <button
+            type="button"
+            className={`hero-deco hero-deco-btn hero-deco-burst${activeStars.burst ? " is-floating" : ""}`}
+            onClick={() => toggleHeroStar("burst")}
+            aria-label="Toggle 3D floating starburst animation"
+            aria-pressed={activeStars.burst}
           >
-            <defs>
-              <linearGradient id="betroBurstGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#86f5aa" />
-                <stop offset="55%" stopColor="#4ec873" />
-                <stop offset="100%" stopColor="#1b7439" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M60 4 L71 31 L98 16 L84 44 L115 56 L86 69 L101 97 L72 86 L60 116 L48 86 L19 97 L34 69 L5 56 L36 44 L22 16 L49 31 Z"
-              fill="url(#betroBurstGrad)"
-            />
-          </svg>
+            <span className="hero-deco-cue" aria-hidden="true"></span>
+            <span className="hero-deco-3d-wrap" aria-hidden="true">
+              <svg
+                className="hero-deco-svg"
+                viewBox="0 0 128 128"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="betroBurstDepth" x1="20" y1="20" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#14582c" />
+                    <stop offset="55%" stopColor="#0b381b" />
+                    <stop offset="100%" stopColor="#051c0d" />
+                  </linearGradient>
+                  <linearGradient id="betroBurstGrad" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#b8ffd0" />
+                    <stop offset="32%" stopColor="#5ee087" />
+                    <stop offset="68%" stopColor="#2ea655" />
+                    <stop offset="100%" stopColor="#114d26" />
+                  </linearGradient>
+                  <radialGradient id="betroBurstSheen" cx="38%" cy="32%" r="58%">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
+                    <stop offset="48%" stopColor="#9cffbc" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#0a2e16" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {/* 3D Extruded Back Depth */}
+                <path
+                  d="M64 11 L75 38 L102 23 L88 51 L119 63 L90 76 L105 104 L76 93 L64 123 L52 93 L23 104 L38 76 L9 63 L40 51 L26 23 L53 38 Z"
+                  fill="url(#betroBurstDepth)"
+                />
+                <path
+                  d="M62 8.5 L73 35.5 L100 20.5 L86 48.5 L117 60.5 L88 73.5 L103 101.5 L74 90.5 L62 120.5 L50 90.5 L21 101.5 L36 73.5 L7 60.5 L38 48.5 L24 20.5 L51 35.5 Z"
+                  fill="#0f4723"
+                />
+                {/* Primary Sculpted 3D Face */}
+                <path
+                  d="M60 6 L71 33 L98 18 L84 46 L115 58 L86 71 L101 99 L72 88 L60 118 L48 88 L19 99 L34 71 L5 58 L36 46 L22 18 L49 33 Z"
+                  fill="url(#betroBurstGrad)"
+                />
+                {/* Faceted 3D Bevel Lighting Planes */}
+                <path d="M60 6 L71 33 L60 60 L49 33 Z" fill="rgba(255,255,255,0.22)" />
+                <path d="M22 18 L49 33 L60 60 L36 46 Z" fill="rgba(255,255,255,0.28)" />
+                <path d="M5 58 L36 46 L60 60 L34 71 Z" fill="rgba(184,255,208,0.16)" />
+                <path d="M86 71 L101 99 L60 60 L115 58 Z" fill="rgba(4,24,11,0.28)" />
+                <path d="M72 88 L60 118 L60 60 L101 99 Z" fill="rgba(4,24,11,0.34)" />
+                {/* Specular Gloss & Edge Highlight */}
+                <path
+                  d="M60 6 L71 33 L98 18 L84 46 L115 58 L86 71 L101 99 L72 88 L60 118 L48 88 L19 99 L34 71 L5 58 L36 46 L22 18 L49 33 Z"
+                  fill="url(#betroBurstSheen)"
+                  stroke="rgba(196,255,216,0.52)"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </button>
 
-          {/* Upper-right subtle 4-point white sparkle */}
-          <svg
-            className="hero-deco hero-deco-sparkle"
-            viewBox="0 0 36 36"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+          {/* Upper-right 3D twinkling white sparkle (click/tap to float) */}
+          <button
+            type="button"
+            className={`hero-deco hero-deco-btn hero-deco-sparkle${activeStars.sparkle ? " is-floating" : ""}`}
+            onClick={() => toggleHeroStar("sparkle")}
+            aria-label="Toggle hero sparkle animation"
+            aria-pressed={activeStars.sparkle}
           >
-            <path
-              d="M18 0 C19.5 13 23 16.5 36 18 C23 19.5 19.5 23 18 36 C16.5 23 13 19.5 0 18 C13 16.5 16.5 13 18 0 Z"
-              fill="#ffffff"
-            />
-          </svg>
+            <span className="hero-deco-3d-wrap" aria-hidden="true">
+              <svg
+                className="hero-deco-svg"
+                viewBox="0 0 40 40"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <radialGradient id="betroSparkleGrad" cx="45%" cy="42%" r="55%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="65%" stopColor="#e6fff0" />
+                    <stop offset="100%" stopColor="#9cf3b9" stopOpacity="0.88" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M20 2 C21.6 14.4 25.6 18.4 38 20 C25.6 21.6 21.6 25.6 20 38 C18.4 25.6 14.4 21.6 2 20 C14.4 18.4 18.4 14.4 20 2 Z"
+                  fill="url(#betroSparkleGrad)"
+                />
+                <path
+                  d="M20 6 L20 34 M6 20 L34 20"
+                  stroke="rgba(255,255,255,0.65)"
+                  strokeWidth="0.9"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </button>
 
-          {/* Lower-right glowing 4-point emerald diamond star */}
-          <svg
-            className="hero-deco hero-deco-star"
-            viewBox="0 0 120 120"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+          {/* Lower-right 3D emerald 4-point star (click/tap to float) */}
+          <button
+            type="button"
+            className={`hero-deco hero-deco-btn hero-deco-star${activeStars.star ? " is-floating" : ""}`}
+            onClick={() => toggleHeroStar("star")}
+            aria-label="Toggle 3D floating star animation"
+            aria-pressed={activeStars.star}
           >
-            <defs>
-              <linearGradient id="betroStarGrad" x1="15" y1="15" x2="105" y2="105" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#7cf2a1" />
-                <stop offset="52%" stopColor="#4ec873" />
-                <stop offset="100%" stopColor="#1f7b3e" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M60 4 C64 42 78 56 116 60 C78 64 64 78 60 116 C56 78 42 64 4 60 C42 56 56 42 60 4 Z"
-              fill="url(#betroStarGrad)"
-            />
-          </svg>
+            <span className="hero-deco-cue" aria-hidden="true"></span>
+            <span className="hero-deco-3d-wrap" aria-hidden="true">
+              <svg
+                className="hero-deco-svg"
+                viewBox="0 0 128 128"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <linearGradient id="betroStarDepth" x1="22" y1="22" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#145a2d" />
+                    <stop offset="55%" stopColor="#0b3a1c" />
+                    <stop offset="100%" stopColor="#051c0d" />
+                  </linearGradient>
+                  <linearGradient id="betroStarGrad" x1="16" y1="12" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#baffd2" />
+                    <stop offset="35%" stopColor="#58db82" />
+                    <stop offset="70%" stopColor="#28994d" />
+                    <stop offset="100%" stopColor="#125028" />
+                  </linearGradient>
+                  <radialGradient id="betroStarSheen" cx="38%" cy="34%" r="58%">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.6" />
+                    <stop offset="52%" stopColor="#8ef7b1" stopOpacity="0.14" />
+                    <stop offset="100%" stopColor="#092914" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {/* 3D Extruded Back Depth */}
+                <path
+                  d="M64 11 C68 49 82 63 120 67 C82 71 68 85 64 123 C60 85 46 71 8 67 C46 63 60 49 64 11 Z"
+                  fill="url(#betroStarDepth)"
+                />
+                <path
+                  d="M62 8.5 C66 46.5 80 60.5 118 64.5 C80 68.5 66 82.5 62 120.5 C58 82.5 44 68.5 6 64.5 C44 60.5 58 46.5 62 8.5 Z"
+                  fill="#104924"
+                />
+                {/* Primary Sculpted 3D Star */}
+                <path
+                  d="M60 6 C64 44 78 58 116 62 C78 66 64 80 60 118 C56 80 42 66 4 62 C42 58 56 44 60 6 Z"
+                  fill="url(#betroStarGrad)"
+                />
+                {/* Cut-Gem 3D Quadrant Facets */}
+                <path d="M60 6 C56 44 42 58 4 62 L60 62 Z" fill="rgba(255,255,255,0.3)" />
+                <path d="M60 6 C64 44 78 58 116 62 L60 62 Z" fill="rgba(164,255,194,0.12)" />
+                <path d="M116 62 C78 66 64 80 60 118 L60 62 Z" fill="rgba(3,22,9,0.34)" />
+                {/* Gloss Highlight + Luminous Rim */}
+                <path
+                  d="M60 6 C64 44 78 58 116 62 C78 66 64 80 60 118 C56 80 42 66 4 62 C42 58 56 44 60 6 Z"
+                  fill="url(#betroStarSheen)"
+                  stroke="rgba(196,255,216,0.54)"
+                  strokeWidth="1.2"
+                />
+                <circle cx="52" cy="52" r="5" fill="rgba(255,255,255,0.35)" />
+              </svg>
+            </span>
+          </button>
         </div>
 
         <div className="hero-ref-inner">
