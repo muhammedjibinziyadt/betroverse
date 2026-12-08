@@ -249,12 +249,6 @@ export default function HomeClient({
         delay: 100,
         afterReveal: clearCardRevealStyles,
       });
-      sr.reveal(".process__card", {
-        ...opt,
-        interval: 80,
-        delay: 100,
-        afterReveal: clearCardRevealStyles,
-      });
       sr.reveal(".subscribe__content", { ...opt, delay: 150 });
       sr.reveal(".container .content3", { ...opt, delay: 150 });
     }
