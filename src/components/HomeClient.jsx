@@ -834,18 +834,16 @@ export default function HomeClient({
                   </svg>
                 </span>
               </div>
-              <h3 className="about-pillar-title">Born to Challenge the Ordinary.</h3>
               <p className="about-pillar-desc">
-                BetroVerse was founded on a simple belief: ambitious businesses
-                deserve extraordinary thinking. We bring strategy, creativity, and
-                technology together to build brands with purpose, personality, and
-                the potential to transcend boundaries.
+                We started with a simple vision: make marketing easy to understand
+                and effective for every business. Today we serve brands across
+                many industries.
               </p>
             </article>
 
             <article className="about-pillar-card" style={{ "--card-idx": 1 }}>
               <div className="about-pillar-top">
-                <span className="about-pillar-tag">02 — OUR MISSION</span>
+                <span className="about-pillar-tag">02 — MISSION</span>
                 <span className="about-pillar-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="9" />
@@ -854,17 +852,15 @@ export default function HomeClient({
                   </svg>
                 </span>
               </div>
-              <h3 className="about-pillar-title">Turn Ambition Into Impact.</h3>
               <p className="about-pillar-desc">
-                To empower businesses through transformative brand strategies,
-                distinctive creative experiences, and intelligent growth solutions
-                that deliver meaningful and lasting value.
+                To empower brands with high-quality digital strategies that
+                deliver measurable results.
               </p>
             </article>
 
             <article className="about-pillar-card" style={{ "--card-idx": 2 }}>
               <div className="about-pillar-top">
-                <span className="about-pillar-tag">03 — OUR VISION</span>
+                <span className="about-pillar-tag">03 — VISION</span>
                 <span className="about-pillar-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -872,13 +868,9 @@ export default function HomeClient({
                   </svg>
                 </span>
               </div>
-              <h3 className="about-pillar-title">
-                Shape Brands. Influence Markets. Inspire the Future.
-              </h3>
               <p className="about-pillar-desc">
-                To become a globally recognized brand strategy and growth
-                consultancy, shaping the next generation of influential and
-                forward-thinking businesses.
+                To be a global leader in digital marketing, turning businesses
+                into digital success stories.
               </p>
             </article>
           </div>
@@ -1089,16 +1081,18 @@ export default function HomeClient({
         </h3>
 
         <div className="process__grid">
-          <div className="process__card is-active-step">
+          <div className="process__card">
             <div className="process__num">01</div>
             <div className="process__icon">
               <i className="ri-compass-3-line"></i>
             </div>
-            <span className="process__step-label">STEP 01</span>
-            <h4>DISCOVERY AND STRATEGY</h4>
+            <h4>Brand Foundation</h4>
+            <div className="process__audience">
+              For new businesses entering the market.
+            </div>
             <p>
-              Understand the business, explore the market, uncover opportunities,
-              and establish a distinctive brand position and strategic direction.
+              Market research, positioning, naming, identity, messaging and launch
+              strategy.
             </p>
           </div>
 
@@ -1107,11 +1101,13 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-refresh-line"></i>
             </div>
-            <span className="process__step-label">STEP 02</span>
-            <h4>CREATIVE PRODUCTION</h4>
+            <h4>Brand Transformation</h4>
+            <div className="process__audience">
+              For existing businesses struggling with their market perception.
+            </div>
             <p>
-              Transform strategy into powerful identities, exceptional content,
-              and meaningful digital experiences.
+              Brand audit, repositioning, rebranding, communication strategy and
+              relaunch.
             </p>
           </div>
 
@@ -1120,11 +1116,13 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-line-chart-line"></i>
             </div>
-            <span className="process__step-label">STEP 03</span>
-            <h4>LAUNCH AND DISTRIBUTE</h4>
+            <h4>Brand Growth Retainer</h4>
+            <div className="process__audience">
+              For businesses requiring a long-term marketing partner.
+            </div>
             <p>
-              Connect your brand with the right audiences through intelligent
-              campaigns and purposeful communication.
+              Ongoing strategy, campaigns, creative production, digital marketing
+              and monthly growth reviews.
             </p>
           </div>
 
@@ -1133,11 +1131,13 @@ export default function HomeClient({
             <div className="process__icon">
               <i className="ri-team-line"></i>
             </div>
-            <span className="process__step-label">STEP 04</span>
-            <h4>ANALYSE AND SCALE</h4>
+            <h4>Outsourced Marketing Department</h4>
+            <div className="process__audience">
+              For premium businesses without an effective internal marketing team.
+            </div>
             <p>
-              Measure performance, refine strategies, and unlock new
-              possibilities for sustained growth.
+              Complete marketing management, strategic direction, campaign planning,
+              execution and performance accountability.
             </p>
           </div>
         </div>
