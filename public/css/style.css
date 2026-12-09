@@ -1710,7 +1710,7 @@ body.light-mode #about .about-pillar-card {
   }
 }
 
-.service-ref-card {
+#services.services-ref-section .service-ref-card {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1718,11 +1718,15 @@ body.light-mode #about .about-pillar-card {
   gap: 2.25rem;
   min-height: 290px;
   padding: 1.95rem 1.85rem 2.1rem 1.85rem;
+  appearance: none;
+  -webkit-appearance: none;
   background-color: #ffffff;
+  background-image: none;
   border: none;
   margin: 0;
   width: 100%;
   text-align: left;
+  font: inherit;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -1733,11 +1737,11 @@ body.light-mode #about .about-pillar-card {
     box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.service-ref-card:focus-visible {
+#services.services-ref-section .service-ref-card:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(46, 179, 88, 0.9);
 }
 
-.service-ref-card::after {
+#services.services-ref-section .service-ref-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1815,9 +1819,12 @@ body.light-mode #about .about-pillar-card {
 .service-ref-body {
   position: relative;
   z-index: 1;
+  display: block;
+  width: 100%;
 }
 
 .service-ref-title {
+  display: block;
   font-family: "Barlow Condensed", "Oswald", "Poppins", sans-serif;
   font-size: clamp(1.55rem, 2.25vw, 1.9rem);
   font-weight: 800;
@@ -1830,6 +1837,7 @@ body.light-mode #about .about-pillar-card {
 }
 
 .service-ref-desc {
+  display: block;
   font-family: "Poppins", sans-serif;
   font-size: 0.9rem;
   line-height: 1.58;
@@ -1841,64 +1849,68 @@ body.light-mode #about .about-pillar-card {
 
 /* Desktop subtle hover preview */
 @media (hover: hover) and (pointer: fine) {
-  .service-ref-card:not(.is-active):hover {
+  #services.services-ref-section .service-ref-card:not(.is-active):hover {
     background-color: #f8faf9;
     box-shadow: inset 0 0 0 1px rgba(46, 179, 88, 0.4);
   }
 
-  .service-ref-card:not(.is-active):hover .service-ref-icon {
+  #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-icon {
     transform: translateY(-2px) rotate(-4deg) scale(1.04);
   }
 
-  .service-ref-card:not(.is-active):hover .service-ref-arrow-badge {
+  #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-arrow-badge {
     border-color: #2eb358;
     background-color: rgba(46, 179, 88, 0.1);
   }
 
-  .service-ref-card:not(.is-active):hover .service-ref-arrow-svg {
+  #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-arrow-svg {
     transform: rotate(-28deg);
   }
 }
 
-/* Click / Tap Black Active Card State */
-.service-ref-card.is-active {
+/* Click / Tap Black Active Card State (persists on mouse leave) */
+#services.services-ref-section .service-ref-card.is-active,
+#services.services-ref-section .service-ref-card.is-active:hover,
+#services.services-ref-section .service-ref-card.is-active:focus,
+#services.services-ref-section .service-ref-card.is-active:active {
   background-color: #000000;
+  background-image: none;
   box-shadow:
-    inset 0 0 0 1px rgba(78, 200, 115, 0.56),
-    inset 0 0 34px rgba(78, 200, 115, 0.12);
+    inset 0 0 0 1px rgba(78, 200, 115, 0.65),
+    inset 0 0 36px rgba(78, 200, 115, 0.14);
 }
 
-.service-ref-card.is-active::after {
+#services.services-ref-section .service-ref-card.is-active::after {
   opacity: 1;
 }
 
-.service-ref-card.is-active .service-ref-num {
-  color: rgba(167, 243, 208, 0.82);
+#services.services-ref-section .service-ref-card.is-active .service-ref-num {
+  color: rgba(167, 243, 208, 0.85);
 }
 
-.service-ref-card.is-active .service-ref-icon {
+#services.services-ref-section .service-ref-card.is-active .service-ref-icon {
   color: #4ec873;
   transform: rotate(-8deg) scale(1.08);
   filter: drop-shadow(0 0 10px rgba(78, 200, 115, 0.4));
 }
 
-.service-ref-card.is-active .service-ref-arrow-badge {
+#services.services-ref-section .service-ref-card.is-active .service-ref-arrow-badge {
   background-color: #4ec873;
   border-color: #4ec873;
   color: #050807;
   animation: serviceActiveArrowPulse 2.4s ease-in-out infinite;
 }
 
-.service-ref-card.is-active .service-ref-arrow-svg {
+#services.services-ref-section .service-ref-card.is-active .service-ref-arrow-svg {
   transform: rotate(-45deg) scale(1.05);
 }
 
-.service-ref-card.is-active .service-ref-title {
+#services.services-ref-section .service-ref-card.is-active .service-ref-title {
   color: #4ec873;
   text-shadow: 0 0 16px rgba(78, 200, 115, 0.3);
 }
 
-.service-ref-card.is-active .service-ref-desc {
+#services.services-ref-section .service-ref-card.is-active .service-ref-desc {
   color: #f3f4f6;
 }
 

@@ -132,7 +132,7 @@ export default function HomeClient({
   const [preloaderHidden, setPreloaderHidden] = useState(true);
   const [activeNav, setActiveNav] = useState("#home");
   const [aboutVisible, setAboutVisible] = useState(false);
-  const [activeServiceIdx, setActiveServiceIdx] = useState(null);
+  const [activeServiceId, setActiveServiceId] = useState(null);
   const [activeStars, setActiveStars] = useState({
     burst: false,
     star: false,
@@ -975,134 +975,137 @@ export default function HomeClient({
       </section>
 
       {/* SERVICES */}
-              <section id="services" className="services-ref-section">
-                <div className="services-ref-container">
-                  <div className="services-ref-header">
-                    <div className="services-ref-eyebrow">
-                      <span className="services-eyebrow-line" aria-hidden="true"></span>
-                      <span>What we do</span>
-                    </div>
-
-                    <h2 className="services-ref-heading">
-                      COMPREHENSIVE SOLUTIONS
-                      <br />
-                      FOR EVERY BUSINESS HURDLE
-                    </h2>
-
-                    <p className="services-ref-subtitle">
-                      Choose one service or let us run your whole marketing. Every plan
-                      starts from your goals, not a fixed package.
-                    </p>
+            <section id="services" className="services-ref-section">
+              <div className="services-ref-container">
+                <div className="services-ref-header">
+                  <div className="services-ref-eyebrow">
+                    <span className="services-eyebrow-line" aria-hidden="true"></span>
+                    <span>What we do</span>
                   </div>
 
-                  <div className="services-ref-grid">
-                    {SERVICES_ITEMS.map((item, idx) => {
-                      const isActive = activeServiceIdx === idx;
-                      return (
-                        <button
-                          key={item.num}
-                          type="button"
-                          className={`service-ref-card${isActive ? " is-active" : ""}`}
-                          onClick={() => setActiveServiceIdx(idx)}
-                          aria-pressed={isActive}
-                        >
-                          <div className="service-ref-top">
-                            <div className="service-ref-top-left">
-                              <span className="service-ref-num">{item.num}</span>
-                              <span className="service-ref-icon" aria-hidden="true">
-                                {item.icon}
-                              </span>
-                            </div>
+                  <h2 className="services-ref-heading">
+                    COMPREHENSIVE SOLUTIONS
+                    <br />
+                    FOR EVERY BUSINESS HURDLE
+                  </h2>
 
-                            <span className="service-ref-arrow-badge" aria-hidden="true">
-                              <svg
-                                className="service-ref-arrow-svg"
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.1"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <line x1="5" y1="12" x2="19" y2="12" />
-                                <polyline points="13 6 19 12 13 18" />
-                              </svg>
-                            </span>
-                          </div>
-
-                          <div className="service-ref-body">
-                            <h4 className="service-ref-title">{item.title}</h4>
-                            <p className="service-ref-desc">{item.desc}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-            </div>
-        </section>
-
-        {/* BRANDS WHO BELIEVE IN US */}
-        <section id="brands-section" className="portfolio-brands-section">
-          <div className="portfolio-brands-container">
-            <div className="top_clint">
-              <h5>
-                Brands Who <span>Believe</span> in Us
-              </h5>
-            </div>
-            <div className="brands-marquee-container">
-              <div className="brands-marquee-track" id="brands-marquee-track">
-                {brands.map((b) => {
-                  const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
-                  const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
-                  const companySlug = b.companyId || b.company_id || "independent";
-                  const isFullCard = b.fitMode === "full-card";
-                  return (
-                    <div
-                      key={b.id}
-                      className={
-                        isFullCard
-                          ? "brand-marquee-item brand-fit-fullcard"
-                          : "brand-marquee-item"
-                      }
-                      data-brand-id={b.id}
-                      onClick={() => router.push(`/portfolio/${companySlug}`)}
-                      style={{
-                        cursor: "pointer",
-                        ...(isFullCard && b.cardBg
-                          ? { backgroundColor: b.cardBg }
-                          : {}),
-                      }}
-                    >
-                      <img
-                        src={imgSrc}
-                        alt={b.name || b.companyName || "Brand Logo"}
-                        className="brand-logo-img"
-                        style={parseBrandStyle(b.style)}
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          if (
-                            fallbackSrc &&
-                            fallbackSrc !== imgSrc &&
-                            e.currentTarget.dataset.fallbackApplied !== "1"
-                          ) {
-                            e.currentTarget.dataset.fallbackApplied = "1";
-                            e.currentTarget.src = fallbackSrc;
-                          }
-                        }}
-                      />
-                    </div>
-                  );
-                })}
+                <p className="services-ref-subtitle">
+                  Choose one service or let us run your whole marketing. Every plan
+                  starts from your goals, not a fixed package.
+                </p>
               </div>
+
+                        <div className="services-ref-grid">
+                          {SERVICES_ITEMS.map((item) => {
+                            const isActive = activeServiceId === item.num;
+                            return (
+                <button
+                  key={item.num}
+                  type="button"
+                  data-service-id={item.num}
+                  className={`service-ref-card${isActive ? " is-active" : ""}`}
+                  onClick={() => setActiveServiceId(item.num)}
+                  aria-pressed={isActive}
+                >
+                  <span className="service-ref-top">
+                    <span className="service-ref-top-left">
+                      <span className="service-ref-num">{item.num}</span>
+                      <span className="service-ref-icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                    </span>
+
+                    <span className="service-ref-arrow-badge" aria-hidden="true">
+                      <svg
+                        className="service-ref-arrow-svg"
+                        viewBox="0 0 24 24"
+                        width="16"
+                        height="16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="13 6 19 12 13 18" />
+                      </svg>
+                    </span>
+                  </span>
+
+            <span className="service-ref-body">
+              <span className="service-ref-title" role="heading" aria-level={3}>
+                {item.title}
+              </span>
+              <span className="service-ref-desc">{item.desc}</span>
+            </span>
+          </button>
+          );
+            })}
+        </div>
+      </div>
+    </section >
+
+      {/* BRANDS WHO BELIEVE IN US */ }
+      < section id = "brands-section" className = "portfolio-brands-section" >
+        <div className="portfolio-brands-container">
+          <div className="top_clint">
+            <h5>
+              Brands Who <span>Believe</span> in Us
+            </h5>
+          </div>
+          <div className="brands-marquee-container">
+            <div className="brands-marquee-track" id="brands-marquee-track">
+              {brands.map((b) => {
+                const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
+                const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
+                const companySlug = b.companyId || b.company_id || "independent";
+                const isFullCard = b.fitMode === "full-card";
+                return (
+                  <div
+                    key={b.id}
+                    className={
+                      isFullCard
+                        ? "brand-marquee-item brand-fit-fullcard"
+                        : "brand-marquee-item"
+                    }
+                    data-brand-id={b.id}
+                    onClick={() => router.push(`/portfolio/${companySlug}`)}
+                    style={{
+                      cursor: "pointer",
+                      ...(isFullCard && b.cardBg
+                        ? { backgroundColor: b.cardBg }
+                        : {}),
+                    }}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={b.name || b.companyName || "Brand Logo"}
+                      className="brand-logo-img"
+                      style={parseBrandStyle(b.style)}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        if (
+                          fallbackSrc &&
+                          fallbackSrc !== imgSrc &&
+                          e.currentTarget.dataset.fallbackApplied !== "1"
+                        ) {
+                          e.currentTarget.dataset.fallbackApplied = "1";
+                          e.currentTarget.src = fallbackSrc;
+                        }
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </section>
+        </div>
+        </section >
 
-        {/* PROCESS */}
-        <section id="process">
+    {/* PROCESS */ }
+    < section id = "process" >
           <h6
             className="section__header"
             style={{
@@ -1181,122 +1184,122 @@ export default function HomeClient({
               </p>
             </div>
           </div>
-        </section>
+        </section >
 
-        {/* SUBSCRIBE */}
-        <section className="section__container6 subscribe__container" id="subscribe">
-          <div className="subscribe__content">
-            <h2 className="section__header">Register Now to Access Our Services</h2>
+    {/* SUBSCRIBE */ }
+    < section className = "section__container6 subscribe__container" id = "subscribe" >
+      <div className="subscribe__content">
+        <h2 className="section__header">Register Now to Access Our Services</h2>
 
-            <form onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter your email here..."
-                value={subscribeEmail}
-                onChange={(e) => setSubscribeEmail(e.target.value)}
-                required
-              />
+        <form onSubmit={handleSubscribe}>
+          <input
+            type="email"
+            name="email"
+            placeholder="Enter your email here..."
+            value={subscribeEmail}
+            onChange={(e) => setSubscribeEmail(e.target.value)}
+            required
+          />
 
-              <button className="btn" type="submit">
-                Continue
-                <span>
-                  <i className="ri-arrow-right-long-line"></i>
-                </span>
+          <button className="btn" type="submit">
+            Continue
+            <span>
+              <i className="ri-arrow-right-long-line"></i>
+            </span>
+          </button>
+        </form>
+      </div>
+        </section >
+
+    {/* CONTACT */ }
+    < section id = "contact" >
+      <div className="container">
+        <div className="content3">
+          <div className="left-side">
+            <div className="address details">
+              <i className="fas fa-map-marker-alt"></i>
+              <div className="topic">Address</div>
+              <div className="text-one">Calicut</div>
+            </div>
+
+            <div className="phone details">
+              <i className="fas fa-phone-alt"></i>
+              <div className="topic">Phone</div>
+              <div className="text-one">+918590417077</div>
+            </div>
+
+            <a
+              href="mailto:Betroverse@gmail.com"
+              className="email details"
+              onClick={() => trackEmailClick("home_contact_section")}
+              style={{ color: "inherit", textDecoration: "none" }}
+            >
+              <i className="fas fa-envelope"></i>
+              <div className="topic">Email</div>
+              <div className="text-one">Betroverse@gmail.com</div>
+            </a>
+          </div>
+
+          <div className="right-side">
+            <div className="topic-text">Send us a message</div>
+
+            <form id="home-contact-form" onSubmit={handleHomeContactSubmit}>
+              <div className="input-box">
+                <input
+                  type="text"
+                  id="home-contact-name"
+                  name="name"
+                  placeholder="Enter your name"
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-box">
+                <input
+                  type="email"
+                  id="home-contact-email"
+                  name="email"
+                  placeholder="Enter your email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="input-box message-box">
+                <textarea
+                  id="home-contact-message"
+                  name="message"
+                  placeholder="Enter your message"
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  required
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                className="btn"
+                disabled={sending}
+                style={{
+                  width: "100%",
+                  borderRadius: "5px",
+                  padding: "1rem 2rem",
+                  cursor: "pointer",
+                }}
+              >
+                {sending ? "Sending..." : "Send Now"}
               </button>
             </form>
           </div>
-        </section>
+        </div>
+      </div>
+        </section >
 
-        {/* CONTACT */}
-        <section id="contact">
-          <div className="container">
-            <div className="content3">
-              <div className="left-side">
-                <div className="address details">
-                  <i className="fas fa-map-marker-alt"></i>
-                  <div className="topic">Address</div>
-                  <div className="text-one">Calicut</div>
-                </div>
-
-                <div className="phone details">
-                  <i className="fas fa-phone-alt"></i>
-                  <div className="topic">Phone</div>
-                  <div className="text-one">+918590417077</div>
-                </div>
-
-                <a
-                  href="mailto:Betroverse@gmail.com"
-                  className="email details"
-                  onClick={() => trackEmailClick("home_contact_section")}
-                  style={{ color: "inherit", textDecoration: "none" }}
-                >
-                  <i className="fas fa-envelope"></i>
-                  <div className="topic">Email</div>
-                  <div className="text-one">Betroverse@gmail.com</div>
-                </a>
-              </div>
-
-              <div className="right-side">
-                <div className="topic-text">Send us a message</div>
-
-                <form id="home-contact-form" onSubmit={handleHomeContactSubmit}>
-                  <div className="input-box">
-                    <input
-                      type="text"
-                      id="home-contact-name"
-                      name="name"
-                      placeholder="Enter your name"
-                      value={contactName}
-                      onChange={(e) => setContactName(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="input-box">
-                    <input
-                      type="email"
-                      id="home-contact-email"
-                      name="email"
-                      placeholder="Enter your email"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="input-box message-box">
-                    <textarea
-                      id="home-contact-message"
-                      name="message"
-                      placeholder="Enter your message"
-                      value={contactMessage}
-                      onChange={(e) => setContactMessage(e.target.value)}
-                      required
-                    ></textarea>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn"
-                    disabled={sending}
-                    style={{
-                      width: "100%",
-                      borderRadius: "5px",
-                      padding: "1rem 2rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {sending ? "Sending..." : "Send Now"}
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* FOOTER */}
-        <footer>
+    {/* FOOTER */ }
+    < footer >
           <div className="section__container7 footer__container">
             <div className="footer__col">
               <div className="footer__logo">
@@ -1374,7 +1377,7 @@ export default function HomeClient({
           <div className="footer__bar">
             Copyright © 2027 Betroverse. All rights reserved.
           </div>
-        </footer>
+        </footer >
       </>
       );
 }
