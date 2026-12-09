@@ -1742,17 +1742,7 @@ body.light-mode #about .about-pillar-card {
 }
 
 #services.services-ref-section .service-ref-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    circle at 88% 14%,
-    rgba(78, 200, 115, 0.16) 0%,
-    rgba(78, 200, 115, 0) 58%
-  );
-  transition: opacity 0.34s ease;
+  content: none;
 }
 
 .service-ref-top {
@@ -1797,23 +1787,33 @@ body.light-mode #about .about-pillar-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(17, 24, 39, 0.25);
-  background-color: transparent;
-  color: #2eb358;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
+}
+
+.service-ref-arrow-circle {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #4b5563;
+  background-color: transparent;
   transition:
-    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.32s ease,
-    color 0.32s ease,
-    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.32s ease;
+    background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .service-ref-arrow-svg {
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  color: #2eb358;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease;
 }
 
 .service-ref-body {
@@ -1851,14 +1851,14 @@ body.light-mode #about .about-pillar-card {
 @media (hover: hover) and (pointer: fine) {
   #services.services-ref-section .service-ref-card:not(.is-active):hover {
     background-color: #f8faf9;
-    box-shadow: inset 0 0 0 1px rgba(46, 179, 88, 0.4);
+    box-shadow: inset 0 0 0 1px rgba(46, 179, 88, 0.42);
   }
 
   #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-icon {
-    transform: translateY(-2px) rotate(-4deg) scale(1.04);
+    transform: translateY(-2px) scale(1.04);
   }
 
-  #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-arrow-badge {
+  #services.services-ref-section .service-ref-card:not(.is-active):hover .service-ref-arrow-circle {
     border-color: #2eb358;
     background-color: rgba(46, 179, 88, 0.1);
   }
@@ -1872,46 +1872,40 @@ body.light-mode #about .about-pillar-card {
 #services.services-ref-section .service-ref-card.is-active,
 #services.services-ref-section .service-ref-card.is-active:hover,
 #services.services-ref-section .service-ref-card.is-active:focus,
-#services.services-ref-section .service-ref-card.is-active:active {
+#services.services-ref-section .service-ref-card.is-active:active,
+#services.services-ref-section .service-ref-card[data-active="true"] {
   background-color: #000000;
   background-image: none;
-  box-shadow:
-    inset 0 0 0 1px rgba(78, 200, 115, 0.65),
-    inset 0 0 36px rgba(78, 200, 115, 0.14);
-}
-
-#services.services-ref-section .service-ref-card.is-active::after {
-  opacity: 1;
+  box-shadow: inset 0 0 0 1px rgba(78, 200, 115, 0.28);
 }
 
 #services.services-ref-section .service-ref-card.is-active .service-ref-num {
-  color: rgba(167, 243, 208, 0.85);
+  color: #9ca3af;
 }
 
 #services.services-ref-section .service-ref-card.is-active .service-ref-icon {
   color: #4ec873;
-  transform: rotate(-8deg) scale(1.08);
-  filter: drop-shadow(0 0 10px rgba(78, 200, 115, 0.4));
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 8px rgba(78, 200, 115, 0.32));
 }
 
-#services.services-ref-section .service-ref-card.is-active .service-ref-arrow-badge {
+#services.services-ref-section .service-ref-card.is-active .service-ref-arrow-circle {
   background-color: #4ec873;
   border-color: #4ec873;
-  color: #050807;
   animation: serviceActiveArrowPulse 2.4s ease-in-out infinite;
 }
 
 #services.services-ref-section .service-ref-card.is-active .service-ref-arrow-svg {
-  transform: rotate(-45deg) scale(1.05);
+  color: #4ec873;
+  transform: rotate(-45deg);
 }
 
 #services.services-ref-section .service-ref-card.is-active .service-ref-title {
   color: #4ec873;
-  text-shadow: 0 0 16px rgba(78, 200, 115, 0.3);
 }
 
 #services.services-ref-section .service-ref-card.is-active .service-ref-desc {
-  color: #f3f4f6;
+  color: #e5e7eb;
 }
 
 @keyframes serviceActiveArrowPulse {
@@ -1924,18 +1918,18 @@ body.light-mode #about .about-pillar-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .service-ref-card,
-  .service-ref-card::after,
+  #services.services-ref-section .service-ref-card,
+  #services.services-ref-section .service-ref-card::after,
   .service-ref-num,
   .service-ref-icon,
-  .service-ref-arrow-badge,
+  .service-ref-arrow-circle,
   .service-ref-arrow-svg,
   .service-ref-title,
   .service-ref-desc {
     transition: none !important;
   }
 
-  .service-ref-card.is-active .service-ref-arrow-badge {
+  #services.services-ref-section .service-ref-card.is-active .service-ref-arrow-circle {
     animation: none !important;
   }
 }
