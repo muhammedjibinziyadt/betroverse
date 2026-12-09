@@ -3,7 +3,7 @@ import FloatingScrollNav from "@/components/FloatingScrollNav";
 export default function PublicLayout({ children }) {
   return (
     <>
-      <link rel="stylesheet" href="/css/style.css?v=5.7" />
+      <link rel="stylesheet" href="/css/style.css?v=5.9" />
       <link rel="stylesheet" href="/css/portfolio-redesign.css?v=5.1" />
       <link
         rel="stylesheet"

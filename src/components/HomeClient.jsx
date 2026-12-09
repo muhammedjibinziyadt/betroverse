@@ -13,6 +13,112 @@ import {
 import { attachInteractiveCardTilt } from "@/lib/cardTilt";
 import { attachSectionTypewriter } from "@/lib/sectionTypewriter";
 
+const SERVICES_ITEMS = [
+  {
+    num: "01",
+    title: "PERSONAL BRANDING",
+    desc: "Build a strong personal identity with content and storytelling that makes you the face of your business.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="16" cy="10.5" r="4.5" />
+        <path d="M6.5 26.5c0-4.8 4.2-8 9.5-8s9.5 3.2 9.5 8" />
+      </svg>
+    ),
+  },
+  {
+    num: "02",
+    title: "SOCIAL MEDIA",
+    desc: "Complete social media management, creative content development and strategic campaigns designed to increase engagement and grow your audience.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="8.5" y="4.5" width="15" height="23" rx="3.2" />
+        <polygon points="14,12.5 14,19.5 20,16" />
+      </svg>
+    ),
+  },
+  {
+    num: "03",
+    title: "PERFORMANCE MARKETING",
+    desc: "Data-driven Meta and Google ads focused on quality leads, sales and clear monthly reporting.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="4.5,23 11.5,16 16.5,20 27.5,9" />
+        <polyline points="20.5,9 27.5,9 27.5,16" />
+      </svg>
+    ),
+  },
+  {
+    num: "04",
+    title: "LOGO BRANDING",
+    desc: "Logo and visual identity design that makes every business instantly recognisable.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="16" cy="16" r="11" />
+        <polygon points="16,10.5 21.5,20.5 10.5,20.5" />
+      </svg>
+    ),
+  },
+  {
+    num: "05",
+    title: "WEB AND APP DEVELOPMENT",
+    desc: "Fast, responsive websites and apps that turn visitors into enquiries.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4.5" y="6.5" width="23" height="19" rx="2.8" />
+        <line x1="4.5" y1="11.5" x2="27.5" y2="11.5" />
+        <polyline points="12.5,16 9.5,19 12.5,22" />
+        <polyline points="19.5,16 22.5,19 19.5,22" />
+      </svg>
+    ),
+  },
+  {
+    num: "06",
+    title: "AI REELS",
+    desc: "AI-powered short-form videos that grab attention and drive production value.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 5 L16 11 L22 13 L16 15 L14 21 L12 15 L6 13 L12 11 Z" />
+        <path d="M23.5 18.5 L24.6 21.4 L27.5 22.5 L24.6 23.6 L23.5 26.5 L22.4 23.6 L19.5 22.5 L22.4 21.4 Z" />
+      </svg>
+    ),
+  },
+  {
+    num: "07",
+    title: "INFLUENCER MARKETING",
+    desc: "Collaborations with the right creators, managed from brief to results.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="13" cy="11" r="4.2" />
+        <path d="M5 25.5c0-4.2 3.5-7.2 8-7.2s8 3 8 7.2" />
+        <polygon points="24,6.5 25.3,9.2 28.2,9.6 26.1,11.6 26.6,14.5 24,13.1 21.4,14.5 21.9,11.6 19.8,9.6 22.7,9.2" />
+      </svg>
+    ),
+  },
+  {
+    num: "08",
+    title: "BRAND PROMOTIONAL VIDEOS",
+    desc: "Videos for your brand, products and campaigns, from script and shoot to final edit.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4.5" y="9" width="16" height="14" rx="2.6" />
+        <polygon points="20.5,13.5 27.5,10 27.5,22 20.5,18.5" />
+      </svg>
+    ),
+  },
+  {
+    num: "09",
+    title: "PRODUCT SHOOT VIDEOS",
+    desc: "Showcase your products through professional video and photography.",
+    icon: (
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="16,4.5 26.5,10.2 26.5,21.8 16,27.5 5.5,21.8 5.5,10.2" />
+        <polyline points="5.5,10.2 16,16 26.5,10.2" />
+        <line x1="16" y1="16" x2="16" y2="27.5" />
+      </svg>
+    ),
+  },
+];
+
 export default function HomeClient({
   initialBrands = [],
   initialHeroAnimation: _initialHeroAnimation,
@@ -26,6 +132,7 @@ export default function HomeClient({
   const [preloaderHidden, setPreloaderHidden] = useState(true);
   const [activeNav, setActiveNav] = useState("#home");
   const [aboutVisible, setAboutVisible] = useState(false);
+  const [activeServiceIdx, setActiveServiceIdx] = useState(null);
   const [activeStars, setActiveStars] = useState({
     burst: false,
     star: false,
@@ -170,16 +277,6 @@ export default function HomeClient({
         mobile: true,
       };
       const sr = window.ScrollReveal();
-      const clearCardRevealStyles = (el) => {
-        el.style.transform = "";
-        el.style.transition = "";
-      };
-      sr.reveal(".room__card", {
-        ...opt,
-        interval: 80,
-        delay: 100,
-        afterReveal: clearCardRevealStyles,
-      });
       sr.reveal(".subscribe__content", { ...opt, delay: 150 });
       sr.reveal(".container .content3", { ...opt, delay: 150 });
     }
@@ -878,463 +975,406 @@ export default function HomeClient({
       </section>
 
       {/* SERVICES */}
-      <section id="services">
-        <section className="section__container3 room__container">
-          <h3>Comprehensive solutions designed to tackle any business hurdle</h3>
+              <section id="services" className="services-ref-section">
+                <div className="services-ref-container">
+                  <div className="services-ref-header">
+                    <div className="services-ref-eyebrow">
+                      <span className="services-eyebrow-line" aria-hidden="true"></span>
+                      <span>What we do</span>
+                    </div>
 
-          <div className="room__grid">
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/personal-branding.png" alt="Personal Branding" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Personal Branding</h4>
-                <p>
-                  Build a strong personal identity and stand out in your industry.
-                </p>
-              </div>
+                    <h2 className="services-ref-heading">
+                      COMPREHENSIVE SOLUTIONS
+                      <br />
+                      FOR EVERY BUSINESS HURDLE
+                    </h2>
+
+                    <p className="services-ref-subtitle">
+                      Choose one service or let us run your whole marketing. Every plan
+                      starts from your goals, not a fixed package.
+                    </p>
+                  </div>
+
+                  <div className="services-ref-grid">
+                    {SERVICES_ITEMS.map((item, idx) => {
+                      const isActive = activeServiceIdx === idx;
+                      return (
+                        <button
+                          key={item.num}
+                          type="button"
+                          className={`service-ref-card${isActive ? " is-active" : ""}`}
+                          onClick={() => setActiveServiceIdx(idx)}
+                          aria-pressed={isActive}
+                        >
+                          <div className="service-ref-top">
+                            <div className="service-ref-top-left">
+                              <span className="service-ref-num">{item.num}</span>
+                              <span className="service-ref-icon" aria-hidden="true">
+                                {item.icon}
+                              </span>
+                            </div>
+
+                            <span className="service-ref-arrow-badge" aria-hidden="true">
+                              <svg
+                                className="service-ref-arrow-svg"
+                                viewBox="0 0 24 24"
+                                width="16"
+                                height="16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.1"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="13 6 19 12 13 18" />
+                              </svg>
+                            </span>
+                          </div>
+
+                          <div className="service-ref-body">
+                            <h4 className="service-ref-title">{item.title}</h4>
+                            <p className="service-ref-desc">{item.desc}</p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
             </div>
+        </section>
 
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/socialm.png" alt="Social Media" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Social Media</h4>
-                <p>
-                  Creative content and campaigns that grow your online presence.
-                </p>
-              </div>
+        {/* BRANDS WHO BELIEVE IN US */}
+        <section id="brands-section" className="portfolio-brands-section">
+          <div className="portfolio-brands-container">
+            <div className="top_clint">
+              <h5>
+                Brands Who <span>Believe</span> in Us
+              </h5>
             </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/marketting.png" alt="Performance Marketing" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Performance Marketing</h4>
-                <p>
-                  Data-driven ads that generate leads and measurable results.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/graphic.png" alt="Logo Branding" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Logo Branding</h4>
-                <p>
-                  Unique logos and visual identities that make brands memorable.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/web-app-dev.png" alt="Web & App Development" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Web &amp; App Development</h4>
-                <p>
-                  Modern, responsive websites and apps built for your business.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/ai-reels.png" alt="AI Reels" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>AI Reels</h4>
-                <p>
-                  AI-powered videos that bring creative ideas to life.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/influencer-marketing.png" alt="Influencer Marketing" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Influencer Marketing</h4>
-                <p>
-                  Connect with the right creators to grow brand awareness.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/brandv.png" alt="Brand Promotional Videos" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Brand Promotional Videos</h4>
-                <p>
-                  Engaging videos that showcase your brand and services.
-                </p>
-              </div>
-            </div>
-
-            <div className="room__card">
-              <div className="room__card__image">
-                <img src="/images/prodect.png" alt="Product Shoot Videos" />
-                <div className="room__card__icons"></div>
-              </div>
-              <div className="room__card__details">
-                <h4>Product Shoot Videos</h4>
-                <p>
-                  Professional product visuals that capture attention and drive sales.
-                </p>
+            <div className="brands-marquee-container">
+              <div className="brands-marquee-track" id="brands-marquee-track">
+                {brands.map((b) => {
+                  const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
+                  const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
+                  const companySlug = b.companyId || b.company_id || "independent";
+                  const isFullCard = b.fitMode === "full-card";
+                  return (
+                    <div
+                      key={b.id}
+                      className={
+                        isFullCard
+                          ? "brand-marquee-item brand-fit-fullcard"
+                          : "brand-marquee-item"
+                      }
+                      data-brand-id={b.id}
+                      onClick={() => router.push(`/portfolio/${companySlug}`)}
+                      style={{
+                        cursor: "pointer",
+                        ...(isFullCard && b.cardBg
+                          ? { backgroundColor: b.cardBg }
+                          : {}),
+                      }}
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={b.name || b.companyName || "Brand Logo"}
+                        className="brand-logo-img"
+                        style={parseBrandStyle(b.style)}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (
+                            fallbackSrc &&
+                            fallbackSrc !== imgSrc &&
+                            e.currentTarget.dataset.fallbackApplied !== "1"
+                          ) {
+                            e.currentTarget.dataset.fallbackApplied = "1";
+                            e.currentTarget.src = fallbackSrc;
+                          }
+                        }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
         </section>
-      </section>
 
-      {/* BRANDS WHO BELIEVE IN US */}
-      <section id="brands-section" className="portfolio-brands-section">
-        <div className="portfolio-brands-container">
-          <div className="top_clint">
-            <h5>
-              Brands Who <span>Believe</span> in Us
-            </h5>
+        {/* PROCESS */}
+        <section id="process">
+          <h6
+            className="section__header"
+            style={{
+              fontSize: "1rem",
+              color: "var(--primary-color)",
+              textTransform: "uppercase",
+              letterSpacing: "2px",
+              marginBottom: "0.5rem",
+            }}
+          >
+            Our Process
+          </h6>
+
+          <h3 className="section__header">
+            How We Partner With <span>Ambitious Brands</span>
+          </h3>
+
+          <div className="process__grid">
+            <div className="process__card">
+              <div className="process__num">01</div>
+              <div className="process__icon">
+                <i className="ri-compass-3-line"></i>
+              </div>
+              <h4>Brand Foundation</h4>
+              <div className="process__audience">
+                For new businesses entering the market.
+              </div>
+              <p>
+                Market research, positioning, naming, identity, messaging and launch
+                strategy.
+              </p>
+            </div>
+
+            <div className="process__card">
+              <div className="process__num">02</div>
+              <div className="process__icon">
+                <i className="ri-refresh-line"></i>
+              </div>
+              <h4>Brand Transformation</h4>
+              <div className="process__audience">
+                For existing businesses struggling with their market perception.
+              </div>
+              <p>
+                Brand audit, repositioning, rebranding, communication strategy and
+                relaunch.
+              </p>
+            </div>
+
+            <div className="process__card">
+              <div className="process__num">03</div>
+              <div className="process__icon">
+                <i className="ri-line-chart-line"></i>
+              </div>
+              <h4>Brand Growth Retainer</h4>
+              <div className="process__audience">
+                For businesses requiring a long-term marketing partner.
+              </div>
+              <p>
+                Ongoing strategy, campaigns, creative production, digital marketing
+                and monthly growth reviews.
+              </p>
+            </div>
+
+            <div className="process__card">
+              <div className="process__num">04</div>
+              <div className="process__icon">
+                <i className="ri-team-line"></i>
+              </div>
+              <h4>Outsourced Marketing Department</h4>
+              <div className="process__audience">
+                For premium businesses without an effective internal marketing team.
+              </div>
+              <p>
+                Complete marketing management, strategic direction, campaign planning,
+                execution and performance accountability.
+              </p>
+            </div>
           </div>
-          <div className="brands-marquee-container">
-            <div className="brands-marquee-track" id="brands-marquee-track">
-              {brands.map((b) => {
-                const imgSrc = resolveBrandImageSrc(b.src || b.fallbackSrc);
-                const fallbackSrc = resolveBrandImageSrc(b.fallbackSrc);
-                const companySlug = b.companyId || b.company_id || "independent";
-                const isFullCard = b.fitMode === "full-card";
-                return (
-                  <div
-                    key={b.id}
-                    className={
-                      isFullCard
-                        ? "brand-marquee-item brand-fit-fullcard"
-                        : "brand-marquee-item"
-                    }
-                    data-brand-id={b.id}
-                    onClick={() => router.push(`/portfolio/${companySlug}`)}
-                    style={{
-                      cursor: "pointer",
-                      ...(isFullCard && b.cardBg
-                        ? { backgroundColor: b.cardBg }
-                        : {}),
-                    }}
-                  >
-                    <img
-                      src={imgSrc}
-                      alt={b.name || b.companyName || "Brand Logo"}
-                      className="brand-logo-img"
-                      style={parseBrandStyle(b.style)}
-                      loading="lazy"
-                      decoding="async"
-                      onError={(e) => {
-                        if (
-                          fallbackSrc &&
-                          fallbackSrc !== imgSrc &&
-                          e.currentTarget.dataset.fallbackApplied !== "1"
-                        ) {
-                          e.currentTarget.dataset.fallbackApplied = "1";
-                          e.currentTarget.src = fallbackSrc;
-                        }
-                      }}
+        </section>
+
+        {/* SUBSCRIBE */}
+        <section className="section__container6 subscribe__container" id="subscribe">
+          <div className="subscribe__content">
+            <h2 className="section__header">Register Now to Access Our Services</h2>
+
+            <form onSubmit={handleSubscribe}>
+              <input
+                type="email"
+                name="email"
+                placeholder="Enter your email here..."
+                value={subscribeEmail}
+                onChange={(e) => setSubscribeEmail(e.target.value)}
+                required
+              />
+
+              <button className="btn" type="submit">
+                Continue
+                <span>
+                  <i className="ri-arrow-right-long-line"></i>
+                </span>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        {/* CONTACT */}
+        <section id="contact">
+          <div className="container">
+            <div className="content3">
+              <div className="left-side">
+                <div className="address details">
+                  <i className="fas fa-map-marker-alt"></i>
+                  <div className="topic">Address</div>
+                  <div className="text-one">Calicut</div>
+                </div>
+
+                <div className="phone details">
+                  <i className="fas fa-phone-alt"></i>
+                  <div className="topic">Phone</div>
+                  <div className="text-one">+918590417077</div>
+                </div>
+
+                <a
+                  href="mailto:Betroverse@gmail.com"
+                  className="email details"
+                  onClick={() => trackEmailClick("home_contact_section")}
+                  style={{ color: "inherit", textDecoration: "none" }}
+                >
+                  <i className="fas fa-envelope"></i>
+                  <div className="topic">Email</div>
+                  <div className="text-one">Betroverse@gmail.com</div>
+                </a>
+              </div>
+
+              <div className="right-side">
+                <div className="topic-text">Send us a message</div>
+
+                <form id="home-contact-form" onSubmit={handleHomeContactSubmit}>
+                  <div className="input-box">
+                    <input
+                      type="text"
+                      id="home-contact-name"
+                      name="name"
+                      placeholder="Enter your name"
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      required
                     />
                   </div>
-                );
-              })}
+
+                  <div className="input-box">
+                    <input
+                      type="email"
+                      id="home-contact-email"
+                      name="email"
+                      placeholder="Enter your email"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <div className="input-box message-box">
+                    <textarea
+                      id="home-contact-message"
+                      name="message"
+                      placeholder="Enter your message"
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
+                      required
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="btn"
+                    disabled={sending}
+                    style={{
+                      width: "100%",
+                      borderRadius: "5px",
+                      padding: "1rem 2rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {sending ? "Sending..." : "Send Now"}
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* PROCESS */}
-      <section id="process">
-        <h6
-          className="section__header"
-          style={{
-            fontSize: "1rem",
-            color: "var(--primary-color)",
-            textTransform: "uppercase",
-            letterSpacing: "2px",
-            marginBottom: "0.5rem",
-          }}
-        >
-          Our Process
-        </h6>
-
-        <h3 className="section__header">
-          How We Partner With <span>Ambitious Brands</span>
-        </h3>
-
-        <div className="process__grid">
-          <div className="process__card">
-            <div className="process__num">01</div>
-            <div className="process__icon">
-              <i className="ri-compass-3-line"></i>
-            </div>
-            <h4>Brand Foundation</h4>
-            <div className="process__audience">
-              For new businesses entering the market.
-            </div>
-            <p>
-              Market research, positioning, naming, identity, messaging and launch
-              strategy.
-            </p>
-          </div>
-
-          <div className="process__card">
-            <div className="process__num">02</div>
-            <div className="process__icon">
-              <i className="ri-refresh-line"></i>
-            </div>
-            <h4>Brand Transformation</h4>
-            <div className="process__audience">
-              For existing businesses struggling with their market perception.
-            </div>
-            <p>
-              Brand audit, repositioning, rebranding, communication strategy and
-              relaunch.
-            </p>
-          </div>
-
-          <div className="process__card">
-            <div className="process__num">03</div>
-            <div className="process__icon">
-              <i className="ri-line-chart-line"></i>
-            </div>
-            <h4>Brand Growth Retainer</h4>
-            <div className="process__audience">
-              For businesses requiring a long-term marketing partner.
-            </div>
-            <p>
-              Ongoing strategy, campaigns, creative production, digital marketing
-              and monthly growth reviews.
-            </p>
-          </div>
-
-          <div className="process__card">
-            <div className="process__num">04</div>
-            <div className="process__icon">
-              <i className="ri-team-line"></i>
-            </div>
-            <h4>Outsourced Marketing Department</h4>
-            <div className="process__audience">
-              For premium businesses without an effective internal marketing team.
-            </div>
-            <p>
-              Complete marketing management, strategic direction, campaign planning,
-              execution and performance accountability.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* SUBSCRIBE */}
-      <section className="section__container6 subscribe__container" id="subscribe">
-        <div className="subscribe__content">
-          <h2 className="section__header">Register Now to Access Our Services</h2>
-
-          <form onSubmit={handleSubscribe}>
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email here..."
-              value={subscribeEmail}
-              onChange={(e) => setSubscribeEmail(e.target.value)}
-              required
-            />
-
-            <button className="btn" type="submit">
-              Continue
-              <span>
-                <i className="ri-arrow-right-long-line"></i>
-              </span>
-            </button>
-          </form>
-        </div>
-      </section>
-
-      {/* CONTACT */}
-      <section id="contact">
-        <div className="container">
-          <div className="content3">
-            <div className="left-side">
-              <div className="address details">
-                <i className="fas fa-map-marker-alt"></i>
-                <div className="topic">Address</div>
-                <div className="text-one">Calicut</div>
+        {/* FOOTER */}
+        <footer>
+          <div className="section__container7 footer__container">
+            <div className="footer__col">
+              <div className="footer__logo">
+                <a href="#home">Betroverse</a>
               </div>
 
-              <div className="phone details">
-                <i className="fas fa-phone-alt"></i>
-                <div className="topic">Phone</div>
-                <div className="text-one">+918590417077</div>
-              </div>
-
-              <a
-                href="mailto:Betroverse@gmail.com"
-                className="email details"
-                onClick={() => trackEmailClick("home_contact_section")}
-                style={{ color: "inherit", textDecoration: "none" }}
-              >
-                <i className="fas fa-envelope"></i>
-                <div className="topic">Email</div>
-                <div className="text-one">Betroverse@gmail.com</div>
-              </a>
+              <ul className="footer__socials">
+                <li>
+                  <a href="#" aria-label="Facebook">
+                    <i className="ri-facebook-fill"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="#" aria-label="Twitter">
+                    <i className="ri-twitter-fill"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="#" aria-label="Instagram">
+                    <i className="ri-instagram-line"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="#" aria-label="Behance">
+                    <i className="ri-behance-fill"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="#" aria-label="Dribbble">
+                    <i className="ri-dribbble-fill"></i>
+                  </a>
+                </li>
+              </ul>
             </div>
 
-            <div className="right-side">
-              <div className="topic-text">Send us a message</div>
-
-              <form id="home-contact-form" onSubmit={handleHomeContactSubmit}>
-                <div className="input-box">
-                  <input
-                    type="text"
-                    id="home-contact-name"
-                    name="name"
-                    placeholder="Enter your name"
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="input-box">
-                  <input
-                    type="email"
-                    id="home-contact-email"
-                    name="email"
-                    placeholder="Enter your email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="input-box message-box">
-                  <textarea
-                    id="home-contact-message"
-                    name="message"
-                    placeholder="Enter your message"
-                    value={contactMessage}
-                    onChange={(e) => setContactMessage(e.target.value)}
-                    required
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn"
-                  disabled={sending}
-                  style={{
-                    width: "100%",
-                    borderRadius: "5px",
-                    padding: "1rem 2rem",
-                    cursor: "pointer",
-                  }}
-                >
-                  {sending ? "Sending..." : "Send Now"}
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer>
-        <div className="section__container7 footer__container">
-          <div className="footer__col">
-            <div className="footer__logo">
-              <a href="#home">Betroverse</a>
+            <div className="footer__col">
+              <h4>Quick Links</h4>
+              <ul className="footer__links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><Link href="/portfolio">Portfolio</Link></li>
+                <li><a href="#process">Process</a></li>
+                <li>
+                  <a href="#contact" onClick={() => trackContactClick("home_footer_contact")}>
+                    Contact
+                  </a>
+                </li>
+              </ul>
             </div>
 
-            <ul className="footer__socials">
-              <li>
-                <a href="#" aria-label="Facebook">
-                  <i className="ri-facebook-fill"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" aria-label="Twitter">
-                  <i className="ri-twitter-fill"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" aria-label="Instagram">
-                  <i className="ri-instagram-line"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" aria-label="Behance">
-                  <i className="ri-behance-fill"></i>
-                </a>
-              </li>
-              <li>
-                <a href="#" aria-label="Dribbble">
-                  <i className="ri-dribbble-fill"></i>
-                </a>
-              </li>
-            </ul>
+            <div className="footer__col">
+              <h4>Support</h4>
+              <ul className="footer__links">
+                <li>
+                  <a href="#contact" onClick={() => trackContactClick("home_footer_help_center")}>
+                    Help Center
+                  </a>
+                </li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li>
+                  <a href="#contact" onClick={() => trackContactClick("home_footer_report_issue")}>
+                    Report an Issue
+                  </a>
+                </li>
+                <li>
+                  <a href="#contact" onClick={() => trackContactClick("home_footer_get_quote")}>
+                    Get a Quote
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div className="footer__col">
-            <h4>Quick Links</h4>
-            <ul className="footer__links">
-              <li><a href="#home">Home</a></li>
-              <li><a href="#about">About</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><Link href="/portfolio">Portfolio</Link></li>
-              <li><a href="#process">Process</a></li>
-              <li>
-                <a href="#contact" onClick={() => trackContactClick("home_footer_contact")}>
-                  Contact
-                </a>
-              </li>
-            </ul>
+          <div className="footer__bar">
+            Copyright © 2027 Betroverse. All rights reserved.
           </div>
-
-          <div className="footer__col">
-            <h4>Support</h4>
-            <ul className="footer__links">
-              <li>
-                <a href="#contact" onClick={() => trackContactClick("home_footer_help_center")}>
-                  Help Center
-                </a>
-              </li>
-              <li><a href="#">Privacy Policy</a></li>
-              <li>
-                <a href="#contact" onClick={() => trackContactClick("home_footer_report_issue")}>
-                  Report an Issue
-                </a>
-              </li>
-              <li>
-                <a href="#contact" onClick={() => trackContactClick("home_footer_get_quote")}>
-                  Get a Quote
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="footer__bar">
-          Copyright © 2027 Betroverse. All rights reserved.
-        </div>
-      </footer>
-    </>
-  );
+        </footer>
+      </>
+      );
 }
