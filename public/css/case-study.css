@@ -1455,3 +1455,92 @@ html {
 .img-load-error {
   display: none !important;
 }
+
+/* ==========================================================================
+   INDEPENDENT PROJECT BACKGROUND CUSTOMIZATION & DYNAMIC CMS LAYERS
+   ========================================================================== */
+.cs-page-wrapper {
+  position: relative;
+}
+
+.cs-page-bg-stack {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.cs-page-bg-img-layer,
+.cs-page-bg-overlay-layer,
+.cs-sec-bg-img-layer,
+.cs-sec-bg-overlay-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cs-bg-fullpage .cs-section,
+.cs-bg-fullpage .cs-hero {
+  background: transparent !important;
+}
+
+.cs-section.cs-sec-has-custom-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.cs-sec-bg-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.cs-section.cs-sec-has-custom-bg > .cs-container,
+.cs-hero.cs-sec-has-custom-bg > .cs-hero-content,
+.cs-page-wrapper.cs-bg-fullpage > section,
+.cs-page-wrapper.cs-bg-fullpage > footer,
+.cs-page-wrapper.cs-bg-fullpage > header {
+  position: relative;
+  z-index: 2;
+}
+
+.cs-gallery-caption-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, transparent 0%, rgba(6, 8, 13, 0.88) 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  z-index: 6;
+  pointer-events: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.cs-testimonial-wrapper {
+  margin-top: 2.5rem;
+}
+
+.cs-conclusion-box {
+  margin-top: 1.75rem;
+  padding: 1.5rem 2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted, #cbd5e1);
+  line-height: 1.75;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  /* Ensure fixed attachments never glitch on mobile browsers */
+  .cs-page-bg-img-layer,
+  .cs-sec-bg-img-layer {
+    background-attachment: scroll !important;
+  }
+}

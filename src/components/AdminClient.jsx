@@ -37,7 +37,7 @@ export default function AdminClient({ initialUser }) {
         if (cancelled) return;
 
         if (typeof window.__initAdminApp !== "function") {
-          await loadScript("/js/admin.js?v=6");
+          await loadScript("/js/admin.js?v=7");
         }
         if (cancelled) return;
 

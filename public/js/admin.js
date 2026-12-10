@@ -3409,12 +3409,99 @@ const __initAdminApp = () => {
 
   // State Variables for currently opened Case Study Editor
   let activeTags = [];
+  let activeServiceItems = [];
+  let activeOverviewItems = [];
+  let activeMetrics = [];
   let activeGallery = [];
   let activeVideos = [];
   let activeGallerySections = [];
   let activeBlocks = [];
   let activeSectionVisibility = {};
   let activeSectionOrder = [];
+  let activeBgTargetSection = "hero";
+
+  const BG_SECTION_LABELS = {
+    hero: "Project Header",
+    brand_story: "About the Brand",
+    services: "Services Provided",
+    project_overview: "Project Overview",
+    creative_showcase: "Creative Showcase",
+    video_showcase: "Video Showcase",
+    website_mockups: "Website Mockups",
+    results_impact: "Results & Impact",
+    client_testimonial: "Client Testimonial"
+  };
+
+  const escapeAttr = (str) => String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const createDefaultBgLayer = (overrides = {}) => ({
+    enabled: false,
+    type: "image",
+    solidColor: "#06080d",
+    gradientType: "linear",
+    gradientAngle: 135,
+    gradientStart: "#06080d",
+    gradientEnd: "#0d2b1d",
+    gradientCss: "",
+    imageUrl: "",
+    imageOpacity: 40,
+    overlayColor: "#06080d",
+    overlayOpacity: 55,
+    position: "center center",
+    size: "cover",
+    repeat: "no-repeat",
+    attachment: "scroll",
+    ...overrides
+  });
+
+  const createDefaultBackgroundConfig = () => ({
+    mode: "default",
+    fullPage: createDefaultBgLayer({ enabled: true, type: "image" }),
+    sections: {
+      hero: createDefaultBgLayer(),
+      brand_story: createDefaultBgLayer(),
+      services: createDefaultBgLayer(),
+      project_overview: createDefaultBgLayer(),
+      creative_showcase: createDefaultBgLayer(),
+      video_showcase: createDefaultBgLayer(),
+      website_mockups: createDefaultBgLayer(),
+      results_impact: createDefaultBgLayer(),
+      client_testimonial: createDefaultBgLayer()
+    }
+  });
+
+  let activeBackgroundConfig = createDefaultBackgroundConfig();
+
+  const normalizeBackgroundConfig = (raw) => {
+    const def = createDefaultBackgroundConfig();
+    if (!raw || typeof raw !== "object") return def;
+    const mode = ["default", "full_page", "per_section"].includes(raw.mode) ? raw.mode : "default";
+    const out = {
+      mode,
+      fullPage: createDefaultBgLayer({ ...(raw.fullPage || {}), enabled: true }),
+      sections: {}
+    };
+    Object.keys(def.sections).forEach((k) => {
+      out.sections[k] = createDefaultBgLayer(raw.sections?.[k] || {});
+    });
+    return out;
+  };
+
+  const getLayerGradientCss = (layer) => {
+    if (!layer) return "";
+    if (layer.gradientCss && layer.gradientCss.trim()) return layer.gradientCss.trim();
+    const start = layer.gradientStart || "#06080d";
+    const end = layer.gradientEnd || "#0d2b1d";
+    if (layer.gradientType === "radial") {
+      return `radial-gradient(circle at top center, ${end} 0%, ${start} 75%)`;
+    }
+    const angle = Number.isFinite(Number(layer.gradientAngle)) ? Number(layer.gradientAngle) : 135;
+    return `linear-gradient(${angle}deg, ${start} 0%, ${end} 100%)`;
+  };
   let isEditorDirty = false;
   let isEditorSaving = false;
   let pendingSaveQueued = false;
@@ -3519,11 +3606,47 @@ const __initAdminApp = () => {
     const rawSlug = document.getElementById("cs-slug")?.value?.trim() || companyName.toLowerCase().replace(/[^a-z0-9-]/g, "-");
     const slug = (rawSlug || "project").toLowerCase().replace(/[^a-z0-9-]/g, "-");
 
-    const category = document.getElementById("cs-category")?.value?.trim() || "Creative Campaign";
-    const industry = document.getElementById("cs-industry")?.value?.trim() || "General Business";
-    const clientName = document.getElementById("cs-client-name")?.value?.trim() || companyName;
-    const year = document.getElementById("cs-year")?.value?.trim() || "2024 - 2025";
+    const category = document.getElementById("cs-category")?.value?.trim() || "";
+    const industry = document.getElementById("cs-industry")?.value?.trim() || "";
+    const clientName = document.getElementById("cs-client-name")?.value?.trim() || "";
+    const year = document.getElementById("cs-year")?.value?.trim() || "";
+    const date = document.getElementById("cs-date")?.value?.trim() || "";
     const status = document.getElementById("cs-status")?.value || "published";
+
+    const metaVisibility = {
+      client: document.getElementById("cs-meta-vis-client")?.checked !== false,
+      industry: document.getElementById("cs-meta-vis-industry")?.checked !== false,
+      year: document.getElementById("cs-meta-vis-year")?.checked !== false,
+      date: document.getElementById("cs-meta-vis-date")?.checked !== false
+    };
+
+    const sectionContent = {
+      heroEyebrow: document.getElementById("cs-hero-eyebrow")?.value?.trim() || "",
+      heroCta: document.getElementById("cs-hero-cta")?.value?.trim() || "",
+      aboutSub: document.getElementById("cs-about-sub")?.value?.trim() || "",
+      aboutTitle: document.getElementById("cs-about-title")?.value?.trim() || "",
+      aboutStoryTitle: document.getElementById("cs-about-story-title")?.value?.trim() || "",
+      aboutShowStory: document.getElementById("cs-about-show-story")?.checked !== false,
+      aboutGoalsTitle: document.getElementById("cs-about-goals-title")?.value?.trim() || "",
+      aboutShowGoals: document.getElementById("cs-about-show-goals")?.checked !== false,
+      servicesSub: document.getElementById("cs-services-sub")?.value?.trim() || "",
+      servicesTitle: document.getElementById("cs-services-title")?.value?.trim() || "",
+      overviewSub: document.getElementById("cs-overview-sub")?.value?.trim() || "",
+      overviewTitle: document.getElementById("cs-overview-title")?.value?.trim() || "",
+      showcaseSub: document.getElementById("cs-showcase-sub")?.value?.trim() || "",
+      showcaseTitle: document.getElementById("cs-showcase-title")?.value?.trim() || "",
+      videoSub: document.getElementById("cs-video-sub")?.value?.trim() || "",
+      videoTitle: document.getElementById("cs-video-title")?.value?.trim() || "",
+      resultsSub: document.getElementById("cs-results-sub")?.value?.trim() || "",
+      resultsTitle: document.getElementById("cs-results-title")?.value?.trim() || "",
+      testimonialTitle: document.getElementById("cs-testimonial-title")?.value?.trim() || "",
+      conclusionVisible: document.getElementById("cs-conclusion-visible")?.checked !== false
+    };
+
+    const testVisCheckbox = document.getElementById("cs-testimonial-visible");
+    if (testVisCheckbox) {
+      activeSectionVisibility["client_testimonial"] = testVisCheckbox.checked;
+    }
 
     const logoUrl = document.getElementById("cs-logo-url")?.value?.trim() || "/images/logo.png";
     const cardImageUrl = document.getElementById("cs-cardimg-url")?.value?.trim() || "";
@@ -3534,36 +3657,75 @@ const __initAdminApp = () => {
     const brandGoals = document.getElementById("cs-brand-goals")?.value?.trim() || "";
     const conclusion = document.getElementById("cs-conclusion")?.value?.trim() || "";
 
-    const overview = {
-      challenge: document.getElementById("cs-overview-challenge")?.value?.trim() || "",
-      strategy: document.getElementById("cs-overview-strategy")?.value?.trim() || "",
-      solution: document.getElementById("cs-overview-solution")?.value?.trim() || "",
-      execution: document.getElementById("cs-overview-execution")?.value?.trim() || "",
-      results: document.getElementById("cs-overview-results")?.value?.trim() || "",
-      conclusion: conclusion
+    const cleanOverviewItems = activeOverviewItems.map((it, idx) => ({
+      id: it.id || `ov-${idx + 1}`,
+      key: it.key || `custom_${idx + 1}`,
+      title: (it.title || "").trim(),
+      body: (it.body || "").trim(),
+      visible: it.visible !== false
+    }));
+
+    const findOverviewBody = (k) => {
+      const match = cleanOverviewItems.find(it => (it.key || "").toLowerCase() === k);
+      return match && match.visible !== false ? match.body : "";
     };
 
+    const overview = {
+      challenge: findOverviewBody("challenge"),
+      strategy: findOverviewBody("strategy"),
+      solution: findOverviewBody("solution"),
+      execution: findOverviewBody("execution"),
+      results: findOverviewBody("results"),
+      conclusion: sectionContent.conclusionVisible ? conclusion : ""
+    };
+
+    const cleanMetrics = activeMetrics.map((m, idx) => ({
+      id: m.id || `met-${idx + 1}`,
+      value: (m.value || "").trim(),
+      label: (m.label || "").trim(),
+      visible: m.visible !== false
+    }));
+    const visibleMetrics = cleanMetrics.filter(m => m.visible !== false && (m.value || m.label));
+
     const results = {
-      stat1Num: document.getElementById("cs-stat1-num")?.value?.trim() || "+500K",
-      stat1Label: document.getElementById("cs-stat1-label")?.value?.trim() || "Social Views",
-      stat2Num: document.getElementById("cs-stat2-num")?.value?.trim() || "+60%",
-      stat2Label: document.getElementById("cs-stat2-label")?.value?.trim() || "Growth",
-      stat3Num: document.getElementById("cs-stat3-num")?.value?.trim() || "4.2x",
-      stat3Label: document.getElementById("cs-stat3-label")?.value?.trim() || "ROI",
-      stat4Num: document.getElementById("cs-stat4-num")?.value?.trim() || "100%",
-      stat4Label: document.getElementById("cs-stat4-label")?.value?.trim() || "Satisfaction",
+      stat1Num: visibleMetrics[0]?.value || "",
+      stat1Label: visibleMetrics[0]?.label || "",
+      stat2Num: visibleMetrics[1]?.value || "",
+      stat2Label: visibleMetrics[1]?.label || "",
+      stat3Num: visibleMetrics[2]?.value || "",
+      stat3Label: visibleMetrics[2]?.label || "",
+      stat4Num: visibleMetrics[3]?.value || "",
+      stat4Label: visibleMetrics[3]?.label || "",
 
       feedbackQuote: document.getElementById("cs-feedback-quote")?.value?.trim() || "",
       feedbackAuthor: document.getElementById("cs-feedback-author")?.value?.trim() || "",
       feedbackRole: document.getElementById("cs-feedback-role")?.value?.trim() || ""
     };
 
+    const cleanServiceItems = activeServiceItems
+      .map((s, idx) => ({
+        id: s.id || `svc-${idx + 1}`,
+        label: (s.label || "").trim(),
+        visible: s.visible !== false
+      }))
+      .filter(s => s.label.length > 0);
+    activeTags = cleanServiceItems.filter(s => s.visible !== false).map(s => s.label);
+
     // Re-index display_order before saving
     activeGallery.forEach((item, idx) => { if (typeof item === 'object' && item) item.display_order = idx; });
     activeVideos.forEach((item, idx) => { if (typeof item === 'object' && item) item.display_order = idx; });
 
-    const firstGalUrl = activeGallery[0] ? (typeof activeGallery[0] === 'string' ? activeGallery[0] : activeGallery[0].url) : "";
-    const secondGalUrl = activeGallery[1] ? (typeof activeGallery[1] === 'string' ? activeGallery[1] : activeGallery[1].url) : "";
+    const visibleGalUrls = activeGallery
+      .filter(g => typeof g === "string" || (g && g.visible !== false))
+      .map(g => typeof g === "string" ? g : (g ? g.url : ""))
+      .filter(Boolean);
+    const visibleVidUrls = activeVideos
+      .filter(v => typeof v === "string" || (v && v.visible !== false))
+      .map(v => typeof v === "string" ? v : (v ? v.url : ""))
+      .filter(Boolean);
+
+    const firstGalUrl = visibleGalUrls[0] || "";
+    const secondGalUrl = visibleGalUrls[1] || "";
 
     const deskMockUrl = document.getElementById("cs-desktop-mockup-url")?.value?.trim() || firstGalUrl || heroUrl;
     const mobMockUrl = document.getElementById("cs-mobile-mockup-url")?.value?.trim() || secondGalUrl || logoUrl;
@@ -3571,13 +3733,23 @@ const __initAdminApp = () => {
     const targetId = editId || ("cs-" + slug);
 
     const allStructuredAssets = [
-      ...activeGallery.map((g, idx) => normalizeMediaAsset(g, targetId, slug, "image", "creative_showcase", idx)),
-      ...activeVideos.map((v, idx) => normalizeMediaAsset(v, targetId, slug, "video", "video_showcase", idx))
+      ...activeGallery.map((g, idx) => ({
+        ...normalizeMediaAsset(g, targetId, slug, "image", "creative_showcase", idx),
+        title: typeof g === "object" ? (g.title || g.caption || "") : "",
+        caption: typeof g === "object" ? (g.caption || g.title || "") : "",
+        visible: typeof g === "object" ? (g.visible !== false) : true
+      })),
+      ...activeVideos.map((v, idx) => ({
+        ...normalizeMediaAsset(v, targetId, slug, "video", "video_showcase", idx),
+        title: typeof v === "object" ? (v.title || v.caption || "") : "",
+        caption: typeof v === "object" ? (v.caption || v.title || "") : "",
+        visible: typeof v === "object" ? (v.visible !== false) : true
+      }))
     ];
 
     const media = {
-      gallery: activeGallery.map(g => typeof g === "string" ? g : (g ? g.url : "")),
-      videos: activeVideos.map(v => typeof v === "string" ? v : (v ? v.url : "")),
+      gallery: visibleGalUrls,
+      videos: visibleVidUrls,
       assets: allStructuredAssets,
       mockups: {
         desktop: deskMockUrl,
@@ -3592,6 +3764,8 @@ const __initAdminApp = () => {
       ogImage: document.getElementById("cs-seo-ogimage")?.value?.trim() || heroUrl,
       canonicalUrl: document.getElementById("cs-seo-canonical")?.value?.trim() || ("https://betroverse.in/portfolio/" + slug)
     };
+
+    const backgroundConfig = JSON.parse(JSON.stringify(activeBackgroundConfig));
 
     let list = await getFreshBetroCaseStudies();
     let targetItem = null;
@@ -3623,6 +3797,9 @@ const __initAdminApp = () => {
         industry,
         clientName,
         year,
+        date,
+        metaVisibility,
+        sectionContent,
         status,
         companyLogo: logoUrl,
         cardImage: cardImageUrl || existing.cardImage || heroUrl,
@@ -3634,13 +3811,17 @@ const __initAdminApp = () => {
         fullDescription: brandStory,
         conclusion,
         services: [...activeTags],
+        serviceItems: cleanServiceItems,
         overview,
+        overviewItems: cleanOverviewItems,
         results,
+        resultsMetrics: cleanMetrics,
         media,
         gallerySections: [...activeGallerySections],
         blocks: [...activeBlocks],
         sectionVisibility: { ...activeSectionVisibility },
         sectionOrder: [...activeSectionOrder],
+        backgroundConfig,
         seo
       };
       list[targetIndex] = targetItem;
@@ -3661,6 +3842,9 @@ const __initAdminApp = () => {
         clientName,
         status,
         year,
+        date,
+        metaVisibility,
+        sectionContent,
         companyLogo: logoUrl,
         cardImage: cardImageUrl || heroUrl,
         heroImage: heroUrl,
@@ -3671,13 +3855,17 @@ const __initAdminApp = () => {
         fullDescription: brandStory,
         conclusion,
         services: [...activeTags],
+        serviceItems: cleanServiceItems,
         overview,
+        overviewItems: cleanOverviewItems,
         results,
+        resultsMetrics: cleanMetrics,
         media,
         gallerySections: [...activeGallerySections],
         blocks: [...activeBlocks],
         sectionVisibility: { ...activeSectionVisibility },
         sectionOrder: [...activeSectionOrder],
+        backgroundConfig,
         seo
       };
       const idInput = document.getElementById("cs-edit-id");
@@ -4407,40 +4595,87 @@ const __initAdminApp = () => {
   setupSingleAssetUploader("mobile-mockup-dropzone", "mobile-mockup-file-input", "mobile-mockup-preview-box", "mobile-mockup-preview-img", "mobile-mockup-preview-placeholder", "cs-mobile-mockup-url", "mobile-mockup-replace-btn", "mobile-mockup-delete-btn", "mobile-mockup-select-library-btn", "mockups", "mobile-mockup-upload-progress", "mobile-mockup-upload-progress-fill", "mobile-mockup-upload-status-text");
 
 
-  // --- SERVICE TAGS SYSTEM ---
+  // --- SERVICE TAGS SYSTEM (Editable, Reorderable, Show/Hide) ---
   const renderTagsList = () => {
     const listContainer = document.getElementById("cs-tags-list");
     if (!listContainer) return;
     listContainer.innerHTML = "";
 
-    if (activeTags.length === 0) {
-      listContainer.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-secondary);">No tags added yet. Click presets or add custom tags above!</span>`;
+    if (activeServiceItems.length === 0) {
+      listContainer.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-secondary);">No services added yet. Click presets or add custom services above!</span>`;
       return;
     }
 
-    activeTags.forEach((tag, idx) => {
-      const pill = document.createElement("div");
-      pill.className = "tag-pill-item";
-      pill.innerHTML = `
-        <span>${tag}</span>
-        <button type="button" class="remove-tag-btn" data-index="${idx}"><i class="ri-close-line"></i></button>
+    activeServiceItems.forEach((svc, idx) => {
+      const row = document.createElement("div");
+      row.className = `service-tag-row ${svc.visible === false ? "is-hidden-item" : ""}`;
+      row.innerHTML = `
+        <input type="text" value="${escapeAttr(svc.label)}" placeholder="Service name..." class="svc-label-input">
+        <label class="cms-check-pill" title="Show/Hide on public page">
+          <input type="checkbox" class="svc-vis-check" ${svc.visible !== false ? "checked" : ""}> Show
+        </label>
+        <button type="button" class="cms-icon-btn svc-up-btn" ${idx === 0 ? "disabled" : ""} title="Move Up"><i class="ri-arrow-up-s-line"></i></button>
+        <button type="button" class="cms-icon-btn svc-down-btn" ${idx === activeServiceItems.length - 1 ? "disabled" : ""} title="Move Down"><i class="ri-arrow-down-s-line"></i></button>
+        <button type="button" class="cms-icon-btn danger svc-del-btn" title="Remove Service"><i class="ri-delete-bin-line"></i></button>
       `;
-      pill.querySelector(".remove-tag-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        activeTags.splice(idx, 1);
+
+      row.querySelector(".svc-label-input").addEventListener("input", (e) => {
+        svc.label = e.target.value;
+        activeTags = activeServiceItems.filter(s => s.visible !== false && s.label.trim()).map(s => s.label.trim());
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      row.querySelector(".svc-vis-check").addEventListener("change", (e) => {
+        svc.visible = e.target.checked;
+        activeTags = activeServiceItems.filter(s => s.visible !== false && s.label.trim()).map(s => s.label.trim());
         renderTagsList();
         markEditorDirty();
         updateLivePreview();
       });
-      listContainer.appendChild(pill);
+
+      row.querySelector(".svc-up-btn").addEventListener("click", () => {
+        if (idx > 0) {
+          const tmp = activeServiceItems[idx];
+          activeServiceItems[idx] = activeServiceItems[idx - 1];
+          activeServiceItems[idx - 1] = tmp;
+          activeTags = activeServiceItems.filter(s => s.visible !== false && s.label.trim()).map(s => s.label.trim());
+          renderTagsList();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      row.querySelector(".svc-down-btn").addEventListener("click", () => {
+        if (idx < activeServiceItems.length - 1) {
+          const tmp = activeServiceItems[idx];
+          activeServiceItems[idx] = activeServiceItems[idx + 1];
+          activeServiceItems[idx + 1] = tmp;
+          activeTags = activeServiceItems.filter(s => s.visible !== false && s.label.trim()).map(s => s.label.trim());
+          renderTagsList();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      row.querySelector(".svc-del-btn").addEventListener("click", () => {
+        activeServiceItems.splice(idx, 1);
+        activeTags = activeServiceItems.filter(s => s.visible !== false && s.label.trim()).map(s => s.label.trim());
+        renderTagsList();
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      listContainer.appendChild(row);
     });
   };
 
-  document.querySelectorAll(".preset-tag-chip").forEach(chip => {
+  document.querySelectorAll(".preset-tag-chip:not(.overview-preset-btn):not(.bg-grad-preset)").forEach(chip => {
     chip.addEventListener("click", () => {
       const tag = chip.getAttribute("data-tag");
-      if (tag && !activeTags.includes(tag)) {
-        activeTags.push(tag);
+      if (tag && !activeServiceItems.some(s => s.label.toLowerCase() === tag.toLowerCase())) {
+        activeServiceItems.push({ id: `svc-${Date.now()}`, label: tag, visible: true });
+        activeTags = activeServiceItems.filter(s => s.visible !== false).map(s => s.label);
         renderTagsList();
         markEditorDirty();
         updateLivePreview();
@@ -4454,8 +4689,9 @@ const __initAdminApp = () => {
   if (addTagBtn && customTagInput) {
     addTagBtn.addEventListener("click", () => {
       const val = customTagInput.value.trim();
-      if (val && !activeTags.includes(val)) {
-        activeTags.push(val);
+      if (val && !activeServiceItems.some(s => s.label.toLowerCase() === val.toLowerCase())) {
+        activeServiceItems.push({ id: `svc-${Date.now()}`, label: val, visible: true });
+        activeTags = activeServiceItems.filter(s => s.visible !== false).map(s => s.label);
         customTagInput.value = "";
         renderTagsList();
         markEditorDirty();
@@ -4463,6 +4699,489 @@ const __initAdminApp = () => {
       }
     });
   }
+
+  // --- DYNAMIC PROJECT OVERVIEW ITEMS ---
+  const renderOverviewItems = () => {
+    const list = document.getElementById("cs-overview-items-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (activeOverviewItems.length === 0) {
+      list.innerHTML = `<div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.84rem;">No overview cards configured. Click "+ Add Overview Item" or a preset above.</div>`;
+      return;
+    }
+
+    activeOverviewItems.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = `cms-dynamic-card ${item.visible === false ? "is-hidden-item" : ""}`;
+      card.innerHTML = `
+        <div class="cms-dynamic-card-top">
+          <span class="cms-dynamic-badge">0${idx + 1} — ${escapeAttr(item.title || "Overview Item")}</span>
+          <div class="cms-dynamic-actions">
+            <label class="cms-check-pill"><input type="checkbox" class="ov-vis-check" ${item.visible !== false ? "checked" : ""}> Show</label>
+            <button type="button" class="cms-icon-btn ov-up-btn" ${idx === 0 ? "disabled" : ""} title="Move Up"><i class="ri-arrow-up-s-line"></i></button>
+            <button type="button" class="cms-icon-btn ov-down-btn" ${idx === activeOverviewItems.length - 1 ? "disabled" : ""} title="Move Down"><i class="ri-arrow-down-s-line"></i></button>
+            <button type="button" class="cms-icon-btn danger ov-del-btn" title="Delete Card"><i class="ri-delete-bin-line"></i></button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+          <input type="text" class="form-input ov-title-input" value="${escapeAttr(item.title)}" placeholder="Card Heading (e.g. The Challenge)">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <textarea rows="2" class="form-input ov-body-input" placeholder="Detailed description...">${escapeAttr(item.body)}</textarea>
+        </div>
+      `;
+
+      card.querySelector(".ov-title-input").addEventListener("input", (e) => {
+        item.title = e.target.value;
+        card.querySelector(".cms-dynamic-badge").textContent = `${String(idx + 1).padStart(2, "0")} — ${item.title || "Overview Item"}`;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".ov-body-input").addEventListener("input", (e) => {
+        item.body = e.target.value;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".ov-vis-check").addEventListener("change", (e) => {
+        item.visible = e.target.checked;
+        renderOverviewItems();
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".ov-up-btn").addEventListener("click", () => {
+        if (idx > 0) {
+          const tmp = activeOverviewItems[idx];
+          activeOverviewItems[idx] = activeOverviewItems[idx - 1];
+          activeOverviewItems[idx - 1] = tmp;
+          renderOverviewItems();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      card.querySelector(".ov-down-btn").addEventListener("click", () => {
+        if (idx < activeOverviewItems.length - 1) {
+          const tmp = activeOverviewItems[idx];
+          activeOverviewItems[idx] = activeOverviewItems[idx + 1];
+          activeOverviewItems[idx + 1] = tmp;
+          renderOverviewItems();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      card.querySelector(".ov-del-btn").addEventListener("click", () => {
+        activeOverviewItems.splice(idx, 1);
+        renderOverviewItems();
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      list.appendChild(card);
+    });
+  };
+
+  document.getElementById("cs-add-overview-btn")?.addEventListener("click", () => {
+    activeOverviewItems.push({ id: `ov-${Date.now()}`, key: `custom_${Date.now()}`, title: "New Overview Block", body: "", visible: true });
+    renderOverviewItems();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  document.querySelectorAll(".overview-preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key || `custom_${Date.now()}`;
+      const title = btn.dataset.title || "New Block";
+      activeOverviewItems.push({ id: `ov-${Date.now()}`, key, title, body: "", visible: true });
+      renderOverviewItems();
+      markEditorDirty();
+      updateLivePreview();
+    });
+  });
+
+  // --- DYNAMIC RESULTS & IMPACT METRICS ---
+  const renderMetricsList = () => {
+    const list = document.getElementById("cs-metrics-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (activeMetrics.length === 0) {
+      list.innerHTML = `<div style="padding: 1rem; text-align: center; color: var(--text-secondary); font-size: 0.84rem;">No metrics added. Click "+ Add Metric" above to create KPIs.</div>`;
+      return;
+    }
+
+    activeMetrics.forEach((metric, idx) => {
+      const card = document.createElement("div");
+      card.className = `cms-dynamic-card ${metric.visible === false ? "is-hidden-item" : ""}`;
+      card.innerHTML = `
+        <div class="cms-dynamic-card-top">
+          <span class="cms-dynamic-badge">Metric #${idx + 1}</span>
+          <div class="cms-dynamic-actions">
+            <label class="cms-check-pill"><input type="checkbox" class="met-vis-check" ${metric.visible !== false ? "checked" : ""}> Show</label>
+            <button type="button" class="cms-icon-btn met-up-btn" ${idx === 0 ? "disabled" : ""} title="Move Up"><i class="ri-arrow-up-s-line"></i></button>
+            <button type="button" class="cms-icon-btn met-down-btn" ${idx === activeMetrics.length - 1 ? "disabled" : ""} title="Move Down"><i class="ri-arrow-down-s-line"></i></button>
+            <button type="button" class="cms-icon-btn danger met-del-btn" title="Delete Metric"><i class="ri-delete-bin-line"></i></button>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="text" class="form-input met-val-input" value="${escapeAttr(metric.value)}" placeholder="Value (e.g. +500K)">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <input type="text" class="form-input met-lbl-input" value="${escapeAttr(metric.label)}" placeholder="Label (e.g. Reel Views)">
+          </div>
+        </div>
+      `;
+
+      card.querySelector(".met-val-input").addEventListener("input", (e) => {
+        metric.value = e.target.value;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".met-lbl-input").addEventListener("input", (e) => {
+        metric.label = e.target.value;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".met-vis-check").addEventListener("change", (e) => {
+        metric.visible = e.target.checked;
+        renderMetricsList();
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".met-up-btn").addEventListener("click", () => {
+        if (idx > 0) {
+          const tmp = activeMetrics[idx];
+          activeMetrics[idx] = activeMetrics[idx - 1];
+          activeMetrics[idx - 1] = tmp;
+          renderMetricsList();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      card.querySelector(".met-down-btn").addEventListener("click", () => {
+        if (idx < activeMetrics.length - 1) {
+          const tmp = activeMetrics[idx];
+          activeMetrics[idx] = activeMetrics[idx + 1];
+          activeMetrics[idx + 1] = tmp;
+          renderMetricsList();
+          markEditorDirty();
+          updateLivePreview();
+        }
+      });
+
+      card.querySelector(".met-del-btn").addEventListener("click", () => {
+        activeMetrics.splice(idx, 1);
+        renderMetricsList();
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      list.appendChild(card);
+    });
+  };
+
+  document.getElementById("cs-add-metric-btn")?.addEventListener("click", () => {
+    activeMetrics.push({ id: `met-${Date.now()}`, value: "", label: "", visible: true });
+    renderMetricsList();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  document.getElementById("cs-testimonial-visible")?.addEventListener("change", (e) => {
+    activeSectionVisibility["client_testimonial"] = e.target.checked;
+    renderSectionVisibilityTab();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  // --- BACKGROUND CUSTOMIZATION MANAGER ---
+  const getActiveBgLayer = () => {
+    if (activeBackgroundConfig.mode === "per_section") {
+      return activeBackgroundConfig.sections[activeBgTargetSection] || activeBackgroundConfig.fullPage;
+    }
+    return activeBackgroundConfig.fullPage;
+  };
+
+  const renderBackgroundsTab = () => {
+    const mode = activeBackgroundConfig.mode || "default";
+    const modeInput = document.getElementById("cs-bg-mode");
+    if (modeInput) modeInput.value = mode;
+
+    document.querySelectorAll("#cs-bg-mode-group .bg-mode-card").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.bgmode === mode);
+    });
+
+    const secPickerWrap = document.getElementById("cs-bg-section-picker-wrap");
+    const editorBody = document.getElementById("cs-bg-editor-body");
+    if (secPickerWrap) secPickerWrap.classList.toggle("hidden", mode !== "per_section");
+    if (editorBody) editorBody.classList.toggle("hidden", mode === "default");
+
+    document.querySelectorAll("#cs-bg-section-pills .bg-section-pill").forEach(pill => {
+      const secKey = pill.dataset.bgsec;
+      const isCustom = !!(activeBackgroundConfig.sections?.[secKey]?.enabled);
+      pill.classList.toggle("active", secKey === activeBgTargetSection);
+      pill.classList.toggle("has-custom", isCustom);
+    });
+
+    const layer = getActiveBgLayer();
+    const secEnabledChk = document.getElementById("cs-bg-sec-enabled");
+    if (secEnabledChk) secEnabledChk.checked = !!layer.enabled;
+
+    const typeSel = document.getElementById("cs-bg-type");
+    if (typeSel) typeSel.value = layer.type || "image";
+
+    document.getElementById("cs-bg-panel-solid")?.classList.toggle("hidden", layer.type !== "solid");
+    document.getElementById("cs-bg-panel-gradient")?.classList.toggle("hidden", layer.type !== "gradient");
+    document.getElementById("cs-bg-panel-image")?.classList.toggle("hidden", layer.type !== "image");
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal("cs-bg-solid-picker", /^#[0-9a-fA-F]{6}$/.test(layer.solidColor || "") ? layer.solidColor : "#06080d");
+    setVal("cs-bg-solid-hex", layer.solidColor || "#06080d");
+
+    setVal("cs-bg-grad-type", layer.gradientType || "linear");
+    setVal("cs-bg-grad-start", /^#[0-9a-fA-F]{6}$/.test(layer.gradientStart || "") ? layer.gradientStart : "#06080d");
+    setVal("cs-bg-grad-start-hex", layer.gradientStart || "#06080d");
+    setVal("cs-bg-grad-end", /^#[0-9a-fA-F]{6}$/.test(layer.gradientEnd || "") ? layer.gradientEnd : "#0d2b1d");
+    setVal("cs-bg-grad-end-hex", layer.gradientEnd || "#0d2b1d");
+    setVal("cs-bg-grad-angle", layer.gradientAngle ?? 135);
+    const angleLbl = document.getElementById("cs-bg-grad-angle-val");
+    if (angleLbl) angleLbl.textContent = `${layer.gradientAngle ?? 135} deg`;
+    setVal("cs-bg-grad-css", layer.gradientCss || "");
+
+    setVal("cs-bg-image-url", layer.imageUrl || "");
+    const bgImg = document.getElementById("cs-bg-img-preview");
+    const bgPh = document.getElementById("cs-bg-img-placeholder");
+    const bgRep = document.getElementById("cs-bg-image-replace-btn");
+    const bgRem = document.getElementById("cs-bg-image-remove-btn");
+    if (layer.imageUrl) {
+      if (bgImg) { bgImg.src = layer.imageUrl; bgImg.classList.remove("hidden"); }
+      bgPh?.classList.add("hidden");
+      bgRep?.classList.remove("hidden");
+      bgRem?.classList.remove("hidden");
+    } else {
+      bgImg?.classList.add("hidden");
+      bgPh?.classList.remove("hidden");
+      bgRep?.classList.add("hidden");
+      bgRem?.classList.add("hidden");
+    }
+
+    setVal("cs-bg-image-opacity", layer.imageOpacity ?? 40);
+    const imgOpLbl = document.getElementById("cs-bg-image-opacity-val");
+    if (imgOpLbl) imgOpLbl.textContent = `${layer.imageOpacity ?? 40}%`;
+    setVal("cs-bg-position", layer.position || "center center");
+    setVal("cs-bg-size", layer.size || "cover");
+    setVal("cs-bg-repeat", layer.repeat || "no-repeat");
+    setVal("cs-bg-attachment", layer.attachment || "scroll");
+
+    setVal("cs-bg-overlay-color", /^#[0-9a-fA-F]{6}$/.test(layer.overlayColor || "") ? layer.overlayColor : "#06080d");
+    setVal("cs-bg-overlay-hex", layer.overlayColor || "#06080d");
+    setVal("cs-bg-overlay-opacity", layer.overlayOpacity ?? 55);
+    const ovOpLbl = document.getElementById("cs-bg-overlay-opacity-val");
+    if (ovOpLbl) ovOpLbl.textContent = `${layer.overlayOpacity ?? 55}%`;
+
+    // Update Preview Stage inside Backgrounds Tab
+    const stage = document.getElementById("cs-bg-preview-stage");
+    const imgLayer = document.getElementById("cs-bg-preview-img-layer");
+    const ovLayer = document.getElementById("cs-bg-preview-overlay-layer");
+    const targetLbl = document.getElementById("cs-bg-preview-target-label");
+    if (targetLbl) {
+      targetLbl.textContent = mode === "per_section"
+        ? `SECTION: ${BG_SECTION_LABELS[activeBgTargetSection] || activeBgTargetSection}${layer.enabled ? " (CUSTOM)" : " (DEFAULT)"}`
+        : "FULL PROJECT PAGE";
+    }
+    if (stage && imgLayer && ovLayer) {
+      stage.style.background = "#06080d";
+      imgLayer.style.backgroundImage = "none";
+      imgLayer.style.opacity = "1";
+      ovLayer.style.background = "transparent";
+      ovLayer.style.opacity = "0";
+
+      const isActive = mode === "full_page" || (mode === "per_section" && layer.enabled);
+      if (isActive) {
+        if (layer.type === "solid") {
+          stage.style.background = layer.solidColor || "#06080d";
+        } else if (layer.type === "gradient") {
+          stage.style.background = getLayerGradientCss(layer);
+        } else if (layer.type === "image" && layer.imageUrl) {
+          imgLayer.style.backgroundImage = `url('${layer.imageUrl}')`;
+          imgLayer.style.backgroundPosition = layer.position || "center center";
+          imgLayer.style.backgroundSize = layer.size || "cover";
+          imgLayer.style.backgroundRepeat = layer.repeat || "no-repeat";
+          imgLayer.style.opacity = String((layer.imageOpacity ?? 40) / 100);
+        }
+        if ((layer.overlayOpacity ?? 0) > 0) {
+          ovLayer.style.background = layer.overlayColor || "#06080d";
+          ovLayer.style.opacity = String((layer.overlayOpacity ?? 55) / 100);
+        }
+      }
+    }
+  };
+
+  // Wire Backgrounds Tab controls
+  document.querySelectorAll("#cs-bg-mode-group .bg-mode-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeBackgroundConfig.mode = btn.dataset.bgmode || "default";
+      if (activeBackgroundConfig.mode === "full_page") activeBackgroundConfig.fullPage.enabled = true;
+      renderBackgroundsTab();
+      markEditorDirty();
+      updateLivePreview();
+    });
+  });
+
+  document.querySelectorAll("#cs-bg-section-pills .bg-section-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      activeBgTargetSection = pill.dataset.bgsec || "hero";
+      renderBackgroundsTab();
+    });
+  });
+
+  document.getElementById("cs-bg-sec-enabled")?.addEventListener("change", (e) => {
+    const layer = getActiveBgLayer();
+    layer.enabled = e.target.checked;
+    renderBackgroundsTab();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  document.getElementById("cs-bg-type")?.addEventListener("change", (e) => {
+    const layer = getActiveBgLayer();
+    layer.type = e.target.value;
+    if (activeBackgroundConfig.mode === "per_section") layer.enabled = true;
+    renderBackgroundsTab();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  const bindBgInput = (id, prop, transform = (v) => v, rerender = true) => {
+    document.getElementById(id)?.addEventListener("input", (e) => {
+      const layer = getActiveBgLayer();
+      layer[prop] = transform(e.target.value);
+      if (activeBackgroundConfig.mode === "per_section") layer.enabled = true;
+      if (rerender) renderBackgroundsTab();
+      markEditorDirty();
+      updateLivePreview();
+    });
+  };
+
+  bindBgInput("cs-bg-solid-picker", "solidColor");
+  bindBgInput("cs-bg-solid-hex", "solidColor");
+  bindBgInput("cs-bg-grad-type", "gradientType");
+  bindBgInput("cs-bg-grad-start", "gradientStart", (v) => { getActiveBgLayer().gradientCss = ""; return v; });
+  bindBgInput("cs-bg-grad-start-hex", "gradientStart", (v) => { getActiveBgLayer().gradientCss = ""; return v; });
+  bindBgInput("cs-bg-grad-end", "gradientEnd", (v) => { getActiveBgLayer().gradientCss = ""; return v; });
+  bindBgInput("cs-bg-grad-end-hex", "gradientEnd", (v) => { getActiveBgLayer().gradientCss = ""; return v; });
+  bindBgInput("cs-bg-grad-angle", "gradientAngle", (v) => { getActiveBgLayer().gradientCss = ""; return Number(v); });
+  bindBgInput("cs-bg-grad-css", "gradientCss");
+  bindBgInput("cs-bg-image-url", "imageUrl");
+  bindBgInput("cs-bg-image-opacity", "imageOpacity", Number);
+  bindBgInput("cs-bg-position", "position");
+  bindBgInput("cs-bg-size", "size");
+  bindBgInput("cs-bg-repeat", "repeat");
+  bindBgInput("cs-bg-attachment", "attachment");
+  bindBgInput("cs-bg-overlay-color", "overlayColor");
+  bindBgInput("cs-bg-overlay-hex", "overlayColor");
+  bindBgInput("cs-bg-overlay-opacity", "overlayOpacity", Number);
+
+  document.querySelectorAll(".bg-grad-preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const layer = getActiveBgLayer();
+      layer.type = "gradient";
+      layer.gradientCss = btn.dataset.grad || "";
+      if (activeBackgroundConfig.mode === "per_section") layer.enabled = true;
+      renderBackgroundsTab();
+      markEditorDirty();
+      updateLivePreview();
+    });
+  });
+
+  const handleBgImageUpload = async (file) => {
+    if (!file) return;
+    const statusBar = document.getElementById("cs-bg-upload-status");
+    try {
+      if (statusBar) {
+        statusBar.style.display = "flex";
+        statusBar.style.background = "rgba(59, 130, 246, 0.15)";
+        statusBar.style.color = "#60a5fa";
+        statusBar.innerHTML = `<i class="ri-loader-4-line ri-spin"></i> Uploading ${escapeAttr(file.name)}...`;
+      }
+      const asset = await uploadMediaFile(file, "backgrounds");
+      const url = typeof asset === "string" ? asset : asset?.url;
+      if (url) {
+        const layer = getActiveBgLayer();
+        layer.type = "image";
+        layer.imageUrl = url;
+        if (activeBackgroundConfig.mode === "per_section") layer.enabled = true;
+        renderBackgroundsTab();
+        markEditorDirty();
+        updateLivePreview();
+      }
+      if (statusBar) {
+        statusBar.style.background = "rgba(16, 185, 129, 0.15)";
+        statusBar.style.color = "#4ab96c";
+        statusBar.innerHTML = `<i class="ri-checkbox-circle-fill"></i> Background image uploaded!`;
+      }
+    } catch (err) {
+      if (statusBar) {
+        statusBar.style.background = "rgba(239, 68, 68, 0.15)";
+        statusBar.style.color = "#ef4444";
+        statusBar.innerHTML = `Upload failed: ${err?.message || err}`;
+      }
+    }
+  };
+
+  const bgImgFileInput = document.getElementById("cs-bg-image-file-input");
+  document.getElementById("cs-bg-image-dropzone")?.addEventListener("click", () => bgImgFileInput?.click());
+  document.getElementById("cs-bg-image-replace-btn")?.addEventListener("click", () => bgImgFileInput?.click());
+  bgImgFileInput?.addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if (f) handleBgImageUpload(f);
+    e.target.value = "";
+  });
+  document.getElementById("cs-bg-image-library-btn")?.addEventListener("click", () => {
+    openMediaPicker((url) => {
+      const layer = getActiveBgLayer();
+      layer.type = "image";
+      layer.imageUrl = url;
+      if (activeBackgroundConfig.mode === "per_section") layer.enabled = true;
+      renderBackgroundsTab();
+      markEditorDirty();
+      updateLivePreview();
+      showAdminToast("Background image selected from Media Library!", "success");
+    });
+  });
+  document.getElementById("cs-bg-image-remove-btn")?.addEventListener("click", () => {
+    const layer = getActiveBgLayer();
+    layer.imageUrl = "";
+    renderBackgroundsTab();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  document.getElementById("cs-bg-reset-target-btn")?.addEventListener("click", () => {
+    if (activeBackgroundConfig.mode === "per_section") {
+      activeBackgroundConfig.sections[activeBgTargetSection] = createDefaultBgLayer();
+    } else {
+      activeBackgroundConfig.fullPage = createDefaultBgLayer({ enabled: true });
+    }
+    renderBackgroundsTab();
+    markEditorDirty();
+    updateLivePreview();
+  });
+
+  document.getElementById("cs-bg-reset-all-btn")?.addEventListener("click", () => {
+    activeBackgroundConfig = createDefaultBackgroundConfig();
+    renderBackgroundsTab();
+    markEditorDirty();
+    updateLivePreview();
+    showAdminToast("Background restored to default theme.", "info");
+  });
 
 
   // --- SHOWCASE GALLERY MANAGER & VIDEO SHOWCASE ---
@@ -4490,7 +5209,7 @@ const __initAdminApp = () => {
         : `<img src="${url}" alt="Gallery Image ${idx + 1}" loading="lazy">`;
 
       card.innerHTML = `
-        <div class="showcase-thumb-wrap">
+        <div class="showcase-thumb-wrap" style="${typeof item === 'object' && item.visible === false ? 'opacity:0.45;' : ''}">
           ${mediaHtml}
         </div>
         <div class="showcase-item-top-actions">
@@ -4501,6 +5220,12 @@ const __initAdminApp = () => {
             <i class="ri-close-line"></i> Remove
           </button>
         </div>
+        <div class="media-card-meta-edit">
+          <input type="text" class="gal-caption-input" value="${escapeAttr(typeof item === 'object' ? (item.caption || item.title || '') : '')}" placeholder="Optional caption / title...">
+          <label class="cms-check-pill" style="padding: 3px 8px; font-size: 0.72rem; align-self: flex-start;">
+            <input type="checkbox" class="gal-vis-check" ${typeof item === 'object' && item.visible === false ? '' : 'checked'}> Visible on Page
+          </label>
+        </div>
         <div class="showcase-item-bottom-actions">
           <button type="button" class="mini-gal-btn move-left-gal-btn" ${idx === 0 ? 'disabled' : ''} title="Move Left"><i class="ri-arrow-left-s-line"></i></button>
           <button type="button" class="mini-gal-btn move-right-gal-btn" ${idx === activeGallery.length - 1 ? 'disabled' : ''} title="Move Right"><i class="ri-arrow-right-s-line"></i></button>
@@ -4510,6 +5235,27 @@ const __initAdminApp = () => {
           </button>
         </div>
       `;
+
+      card.querySelector(".gal-caption-input")?.addEventListener("input", (e) => {
+        if (typeof activeGallery[idx] !== "object" || !activeGallery[idx]) {
+          activeGallery[idx] = { url, type: isVideo ? "video" : "image", visible: true };
+        }
+        activeGallery[idx].caption = e.target.value;
+        activeGallery[idx].title = e.target.value;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      card.querySelector(".gal-vis-check")?.addEventListener("change", async (e) => {
+        if (typeof activeGallery[idx] !== "object" || !activeGallery[idx]) {
+          activeGallery[idx] = { url, type: isVideo ? "video" : "image" };
+        }
+        activeGallery[idx].visible = e.target.checked;
+        await persistCurrentCaseStudyMedia();
+        renderShowcaseGallery();
+        markEditorDirty();
+        updateLivePreview();
+      });
 
       card.querySelector(".preview-btn")?.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -4715,10 +5461,13 @@ const __initAdminApp = () => {
         : `<video src="${vidUrl}" controls preload="metadata"></video>`;
 
       item.innerHTML = `
-        <div class="video-thumb-preview">${thumb}</div>
-        <div style="flex: 1;">
-          <strong style="display: block; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 4px;">Video Asset ${idx + 1}</strong>
-          <span style="font-size: 0.75rem; color: var(--text-secondary); font-family: monospace;">${vidUrl.substring(0, 45)}...</span>
+        <div class="video-thumb-preview" style="${typeof vid === 'object' && vid.visible === false ? 'opacity:0.45;' : ''}">${thumb}</div>
+        <div style="flex: 1; min-width: 180px;">
+          <input type="text" class="form-input vid-title-input" value="${escapeAttr(typeof vid === 'object' ? (vid.title || vid.caption || `Video Asset ${idx + 1}`) : `Video Asset ${idx + 1}`)}" placeholder="Video title..." style="padding: 5px 8px; font-size: 0.82rem; margin-bottom: 4px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size: 0.72rem; color: var(--text-secondary); font-family: monospace;">${vidUrl.substring(0, 38)}...</span>
+            <label class="cms-check-pill" style="padding: 2px 8px; font-size: 0.72rem;"><input type="checkbox" class="vid-vis-check" ${typeof vid === 'object' && vid.visible === false ? '' : 'checked'}> Visible</label>
+          </div>
         </div>
         <div style="display: flex; gap: 4px; align-items: center;">
           <button type="button" class="admin-btn secondary-btn preview-vid-btn" style="padding: 6px 10px;" title="Preview Video"><i class="ri-eye-line"></i></button>
@@ -4728,6 +5477,27 @@ const __initAdminApp = () => {
           <button type="button" class="admin-btn danger-btn del-vid-perm-btn" style="padding: 6px 10px;" title="Delete Permanently from Media Library & Storage"><i class="ri-delete-bin-line"></i> Delete</button>
         </div>
       `;
+
+      item.querySelector(".vid-title-input")?.addEventListener("input", (e) => {
+        if (typeof activeVideos[idx] !== "object" || !activeVideos[idx]) {
+          activeVideos[idx] = { url: vidUrl, type: "video", visible: true };
+        }
+        activeVideos[idx].title = e.target.value;
+        activeVideos[idx].caption = e.target.value;
+        markEditorDirty();
+        updateLivePreview();
+      });
+
+      item.querySelector(".vid-vis-check")?.addEventListener("change", async (e) => {
+        if (typeof activeVideos[idx] !== "object" || !activeVideos[idx]) {
+          activeVideos[idx] = { url: vidUrl, type: "video" };
+        }
+        activeVideos[idx].visible = e.target.checked;
+        await persistCurrentCaseStudyMedia();
+        renderVideosList();
+        markEditorDirty();
+        updateLivePreview();
+      });
 
       item.querySelector(".preview-vid-btn")?.addEventListener("click", () => {
         window.open(vidUrl, "_blank");
@@ -5096,6 +5866,10 @@ const __initAdminApp = () => {
       card.querySelector(".vis-switch-input").addEventListener("change", (e) => {
         const checked = e.target.checked;
         activeSectionVisibility[secKey] = checked;
+        if (secKey === "client_testimonial") {
+          const tVis = document.getElementById("cs-testimonial-visible");
+          if (tVis) tVis.checked = checked;
+        }
         renderSectionVisibilityTab();
         markEditorDirty();
         updateLivePreview();
@@ -5157,169 +5931,157 @@ const __initAdminApp = () => {
 
 
   // --- REAL-TIME RESPONSIVE LIVE PREVIEW SYNCHRONIZER ---
+  const buildPreviewBgStyle = (layer) => {
+    if (!layer) return "";
+    if (layer.type === "solid") return `background: ${layer.solidColor || "#06080d"};`;
+    if (layer.type === "gradient") return `background: ${getLayerGradientCss(layer)};`;
+    if (layer.type === "image" && layer.imageUrl) {
+      const ovOp = (layer.overlayOpacity ?? 55) / 100;
+      const ovCol = layer.overlayColor || "#06080d";
+      return `position: relative; background: ${ovCol}; background-image: linear-gradient(rgba(6,8,13,${ovOp}), rgba(6,8,13,${ovOp})), url('${layer.imageUrl}'); background-size: ${layer.size || "cover"}; background-position: ${layer.position || "center center"}; background-repeat: ${layer.repeat || "no-repeat"};`;
+    }
+    return "";
+  };
+
   const updateLivePreview = () => {
     const container = document.getElementById("cs-live-preview-content");
     if (!container) return;
 
     const companyName = document.getElementById("cs-company-name")?.value || "Company Name";
-    const category = document.getElementById("cs-category")?.value || "Category Pill";
+    const category = document.getElementById("cs-hero-eyebrow")?.value?.trim() || document.getElementById("cs-category")?.value || "Category Pill";
+    const clientName = document.getElementById("cs-client-name")?.value || "";
+    const industry = document.getElementById("cs-industry")?.value || "";
+    const year = document.getElementById("cs-year")?.value || "";
+    const dateVal = document.getElementById("cs-date")?.value || "";
     const logoUrl = document.getElementById("cs-logo-url")?.value || "/images/logo.png";
     const heroUrl = document.getElementById("cs-hero-url")?.value || "/images/p1.jpg";
-    const shortIntro = document.getElementById("cs-short-intro")?.value || "Short project intro tagline...";
-    const brandStory = document.getElementById("cs-brand-story")?.value || "Brand background story...";
-    const brandGoals = document.getElementById("cs-brand-goals")?.value || "Project targets & goals...";
+    const shortIntro = document.getElementById("cs-short-intro")?.value || "";
+    const brandStory = document.getElementById("cs-brand-story")?.value || "";
+    const brandGoals = document.getElementById("cs-brand-goals")?.value || "";
 
-    const challenge = document.getElementById("cs-overview-challenge")?.value || "";
-    const strategy = document.getElementById("cs-overview-strategy")?.value || "";
-    const solution = document.getElementById("cs-overview-solution")?.value || "";
-    const execution = document.getElementById("cs-overview-execution")?.value || "";
-    const resultsText = document.getElementById("cs-overview-results")?.value || "";
+    const showStory = document.getElementById("cs-about-show-story")?.checked !== false;
+    const showGoals = document.getElementById("cs-about-show-goals")?.checked !== false;
 
-    const stat1Num = document.getElementById("cs-stat1-num")?.value || "+500K";
-    const stat1Label = document.getElementById("cs-stat1-label")?.value || "Reel Views";
-    const stat2Num = document.getElementById("cs-stat2-num")?.value || "+60%";
-    const stat2Label = document.getElementById("cs-stat2-label")?.value || "Footfall";
-    const stat3Num = document.getElementById("cs-stat3-num")?.value || "4.2x";
-    const stat3Label = document.getElementById("cs-stat3-label")?.value || "ROI";
-    const stat4Num = document.getElementById("cs-stat4-num")?.value || "100%";
-    const stat4Label = document.getElementById("cs-stat4-label")?.value || "Satisfaction";
+    const visibleServices = activeServiceItems.filter(s => s.visible !== false && (s.label || "").trim());
+    let tagsHtml = visibleServices.map(s => `<span class="pv-service-tag">${escapeAttr(s.label)}</span>`).join("");
+
+    const visibleGallery = activeGallery.filter(g => typeof g === "string" || (g && g.visible !== false));
+    let galleryHtml = visibleGallery.map(img => {
+      const gUrl = typeof img === "string" ? img : (img?.url || "");
+      return gUrl ? `<div class="pv-gallery-thumb"><img src="${gUrl}"></div>` : "";
+    }).join("");
+
+    const visibleOverview = activeOverviewItems.filter(it => it.visible !== false && ((it.title || "").trim() || (it.body || "").trim()));
+    const visibleMetrics = activeMetrics.filter(m => m.visible !== false && ((m.value || "").trim() || (m.label || "").trim()));
 
     const feedbackQuote = document.getElementById("cs-feedback-quote")?.value || "";
     const feedbackAuthor = document.getElementById("cs-feedback-author")?.value || "";
     const conclusion = document.getElementById("cs-conclusion")?.value || "";
+    const testVisible = document.getElementById("cs-testimonial-visible")?.checked !== false;
+    activeSectionVisibility["client_testimonial"] = testVisible;
 
-    let tagsHtml = activeTags.map(t => `<span class="pv-service-tag">${t}</span>`).join("");
-    if (!tagsHtml) tagsHtml = `<span class="pv-service-tag">Creative Design</span>`;
+    const metaParts = [];
+    if (document.getElementById("cs-meta-vis-client")?.checked !== false && clientName) metaParts.push(`<span>Client: <strong>${escapeAttr(clientName)}</strong></span>`);
+    if (document.getElementById("cs-meta-vis-industry")?.checked !== false && industry) metaParts.push(`<span>Industry: <strong>${escapeAttr(industry)}</strong></span>`);
+    if (document.getElementById("cs-meta-vis-year")?.checked !== false && year) metaParts.push(`<span>Year: <strong>${escapeAttr(year)}</strong></span>`);
+    if (document.getElementById("cs-meta-vis-date")?.checked !== false && dateVal) metaParts.push(`<span>Date: <strong>${escapeAttr(dateVal)}</strong></span>`);
 
-    let galleryHtml = activeGallery.map(img => `<div class="pv-gallery-thumb"><img src="${img}"></div>`).join("");
+    const wrapSecBg = (secKey, inner) => {
+      if (!inner) return "";
+      const secLayer = activeBackgroundConfig.mode === "per_section" && activeBackgroundConfig.sections?.[secKey]?.enabled
+        ? activeBackgroundConfig.sections[secKey]
+        : null;
+      const st = secLayer ? buildPreviewBgStyle(secLayer) : "";
+      return `<div class="pv-body" style="${st}">${inner}</div>`;
+    };
 
-    // Section Dictionary matching activeSectionVisibility
     const previewSectionBlocks = {
       hero: `
         <div class="pv-hero" style="background-image: url('${heroUrl}');">
           <div class="pv-hero-overlay"></div>
           <div class="pv-hero-content">
             <img src="${logoUrl}" class="pv-logo" alt="Logo">
-            <span class="pv-pill">${category}</span>
-            <h1 class="pv-title">${companyName}</h1>
-            <p style="color: #9ca3af; font-size: 0.95rem;">${shortIntro}</p>
+            <span class="pv-pill">${escapeAttr(category)}</span>
+            <h1 class="pv-title">${escapeAttr(companyName)}</h1>
+            ${shortIntro ? `<p style="color: #9ca3af; font-size: 0.95rem;">${escapeAttr(shortIntro)}</p>` : ''}
+            ${metaParts.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px;font-size:0.75rem;color:#cbd5e1;">${metaParts.join(" · ")}</div>` : ''}
           </div>
         </div>
       `,
-      company_overview: `
+      brand_story: (showStory && brandStory) || (showGoals && brandGoals) ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Company Overview</h3>
-          <p class="pv-text">${shortIntro || brandStory}</p>
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-about-title")?.value || "About the Brand")}</h3>
+          ${showStory && brandStory ? `<p class="pv-text"><strong>${escapeAttr(document.getElementById("cs-about-story-title")?.value || "Brand Background")}:</strong> ${escapeAttr(brandStory)}</p>` : ''}
+          ${showGoals && brandGoals ? `<p class="pv-text" style="margin-top:6px;"><strong>${escapeAttr(document.getElementById("cs-about-goals-title")?.value || "Business Goals")}:</strong> ${escapeAttr(brandGoals)}</p>` : ''}
         </div>
-      `,
-      brand_story: `
+      ` : '',
+      services: tagsHtml ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Brand Story & Background</h3>
-          <p class="pv-text">${brandStory}</p>
-        </div>
-      `,
-      project_objectives: `
-        <div class="pv-section">
-          <h3 class="pv-section-heading">Project Objectives & Business Goals</h3>
-          <p class="pv-text">${brandGoals}</p>
-        </div>
-      `,
-      services: `
-        <div class="pv-section">
-          <h3 class="pv-section-heading">Services Provided</h3>
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-services-title")?.value || "Services Provided")}</h3>
           <div class="pv-services-grid">${tagsHtml}</div>
         </div>
-      `,
-      project_overview: (challenge || strategy || solution || execution) ? `
+      ` : '',
+      project_overview: visibleOverview.length > 0 ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Project Overview</h3>
-          ${challenge ? `<p class="pv-text"><strong>Challenge:</strong> ${challenge}</p>` : ''}
-          ${strategy ? `<p class="pv-text" style="margin-top: 0.5rem;"><strong>Strategy:</strong> ${strategy}</p>` : ''}
-          ${solution ? `<p class="pv-text" style="margin-top: 0.5rem;"><strong>Solution:</strong> ${solution}</p>` : ''}
-          ${execution ? `<p class="pv-text" style="margin-top: 0.5rem;"><strong>Execution:</strong> ${execution}</p>` : ''}
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-overview-title")?.value || "Project Overview")}</h3>
+          ${visibleOverview.map(it => `<p class="pv-text" style="margin-top:0.4rem;"><strong>${escapeAttr(it.title)}:</strong> ${escapeAttr(it.body)}</p>`).join("")}
         </div>
       ` : '',
-      challenge: challenge ? `<div class="pv-section"><h3 class="pv-section-heading">Challenge</h3><p class="pv-text">${challenge}</p></div>` : '',
-      strategy: strategy ? `<div class="pv-section"><h3 class="pv-section-heading">Strategy</h3><p class="pv-text">${strategy}</p></div>` : '',
-      solution: solution ? `<div class="pv-section"><h3 class="pv-section-heading">Solution</h3><p class="pv-text">${solution}</p></div>` : '',
-      execution: execution ? `<div class="pv-section"><h3 class="pv-section-heading">Execution</h3><p class="pv-text">${execution}</p></div>` : '',
-      results_summary: resultsText ? `<div class="pv-section"><h3 class="pv-section-heading">Results</h3><p class="pv-text">${resultsText}</p></div>` : '',
-      results_impact: `
+      results_impact: visibleMetrics.length > 0 ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Results & Impact</h3>
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-results-title")?.value || "Results & Impact")}</h3>
           <div class="pv-stats-grid">
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat1Num}</div><div class="pv-stat-lbl">${stat1Label}</div></div>
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat2Num}</div><div class="pv-stat-lbl">${stat2Label}</div></div>
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat3Num}</div><div class="pv-stat-lbl">${stat3Label}</div></div>
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat4Num}</div><div class="pv-stat-lbl">${stat4Label}</div></div>
+            ${visibleMetrics.map(m => `<div class="pv-stat-card"><div class="pv-stat-num">${escapeAttr(m.value)}</div><div class="pv-stat-lbl">${escapeAttr(m.label)}</div></div>`).join("")}
           </div>
         </div>
-      `,
-      performance_metrics: `
-        <div class="pv-section">
-          <h3 class="pv-section-heading">Performance & Metrics</h3>
-          <div class="pv-stats-grid">
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat1Num}</div><div class="pv-stat-lbl">${stat1Label}</div></div>
-            <div class="pv-stat-card"><div class="pv-stat-num">${stat2Num}</div><div class="pv-stat-lbl">${stat2Label}</div></div>
-          </div>
-        </div>
-      `,
-      client_testimonial: feedbackQuote ? `
+      ` : '',
+      client_testimonial: testVisible && (feedbackQuote || feedbackAuthor) ? `
         <div class="pv-section" style="background: rgba(255,255,255,0.02); border: 1px solid var(--panel-border); padding: 1.25rem; border-radius: 12px;">
-          <p style="font-style: italic; color: #fff; font-size: 0.95rem;">"${feedbackQuote}"</p>
-          <span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--accent-color); font-weight: 700;">- ${feedbackAuthor}</span>
+          ${feedbackQuote ? `<p style="font-style: italic; color: #fff; font-size: 0.95rem;">"${escapeAttr(feedbackQuote)}"</p>` : ''}
+          ${feedbackAuthor ? `<span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--accent-color); font-weight: 700;">- ${escapeAttr(feedbackAuthor)}</span>` : ''}
         </div>
       ` : '',
-      creative_showcase: activeGallery.length > 0 ? `
+      creative_showcase: visibleGallery.length > 0 ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Creative Showcase</h3>
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-showcase-title")?.value || "Creative Showcase")}</h3>
           <div class="pv-gallery-grid">${galleryHtml}</div>
         </div>
       ` : '',
-      gallery: activeGallery.length > 0 ? `
+      video_showcase: activeVideos.filter(v => typeof v === "string" || v.visible !== false).length > 0 ? `
         <div class="pv-section">
-          <h3 class="pv-section-heading">Gallery</h3>
-          <div class="pv-gallery-grid">${galleryHtml}</div>
+          <h3 class="pv-section-heading">${escapeAttr(document.getElementById("cs-video-title")?.value || "Video Showcase")}</h3>
+          <p class="pv-text">${activeVideos.filter(v => typeof v === "string" || v.visible !== false).length} Video asset(s) active</p>
         </div>
       ` : '',
-      video_showcase: activeVideos.length > 0 ? `
-        <div class="pv-section">
-          <h3 class="pv-section-heading">Video Showcase</h3>
-          <p class="pv-text">${activeVideos.length} Video asset(s) active</p>
-        </div>
-      ` : '',
-      website_mockups: `<div class="pv-section"><h3 class="pv-section-heading">Website Mockups</h3><p class="pv-text">Desktop & mobile preview interface</p></div>`,
-      mobile_mockups: `<div class="pv-section"><h3 class="pv-section-heading">Mobile Mockups</h3><p class="pv-text">Mobile device screen layout</p></div>`,
-      desktop_mockups: `<div class="pv-section"><h3 class="pv-section-heading">Desktop Mockups</h3><p class="pv-text">Desktop display screen mockup</p></div>`,
-      brand_identity: `<div class="pv-section"><h3 class="pv-section-heading">Brand Identity</h3><p class="pv-text">Color palettes & typography identity</p></div>`,
-      social_media_campaign: `<div class="pv-section"><h3 class="pv-section-heading">Social Media Campaign</h3><p class="pv-text">Social grid layout & viral short-form assets</p></div>`,
-      marketing_campaign: `<div class="pv-section"><h3 class="pv-section-heading">Marketing Campaign</h3><p class="pv-text">Digital offer flyers & holiday marketing</p></div>`,
-      additional_info: conclusion ? `<div class="pv-section"><h3 class="pv-section-heading">Additional Information</h3><p class="pv-text">${conclusion}</p></div>` : '',
+      website_mockups: `<div class="pv-section"><h3 class="pv-section-heading">Website Mockups</h3><p class="pv-text">Desktop &amp; mobile preview interface</p></div>`,
+      additional_info: conclusion && (document.getElementById("cs-conclusion-visible")?.checked !== false) ? `<div class="pv-section"><h3 class="pv-section-heading">Additional Information</h3><p class="pv-text">${escapeAttr(conclusion)}</p></div>` : '',
       custom_sections: activeBlocks.length > 0 ? `
         <div class="pv-section">
           <h3 class="pv-section-heading">Custom Sections</h3>
-          ${activeBlocks.map(b => `<div style="margin-bottom: 6px;"><strong>${b.heading}:</strong> ${b.body}</div>`).join('')}
+          ${activeBlocks.map(b => `<div style="margin-bottom: 6px;"><strong>${escapeAttr(b.heading)}:</strong> ${escapeAttr(b.body)}</div>`).join('')}
         </div>
       ` : ''
     };
 
-    // Render enabled sections in configured order
     let renderedHtml = "";
     const currentOrder = (activeSectionOrder && activeSectionOrder.length > 0)
       ? activeSectionOrder
       : STANDARD_CASE_STUDY_SECTIONS.map(s => s.key);
 
     currentOrder.forEach(secKey => {
-      // Check if section is ON / Visible
       if (activeSectionVisibility[secKey] !== false) {
         if (secKey === "hero") {
-          renderedHtml += previewSectionBlocks.hero;
+          renderedHtml += wrapSecBg("hero", previewSectionBlocks.hero);
         } else if (previewSectionBlocks[secKey]) {
-          renderedHtml += `<div class="pv-body">${previewSectionBlocks[secKey]}</div>`;
+          renderedHtml += wrapSecBg(secKey, previewSectionBlocks[secKey]);
         }
       }
     });
 
+    const fullBgStyle = activeBackgroundConfig.mode === "full_page"
+      ? buildPreviewBgStyle(activeBackgroundConfig.fullPage)
+      : "";
+    container.style.cssText = fullBgStyle;
     container.innerHTML = renderedHtml || `<div style="padding: 2rem; text-align: center; color: var(--text-secondary);">All sections are turned OFF for this Case Study.</div>`;
   };
 
@@ -5384,6 +6146,26 @@ const __initAdminApp = () => {
     if (vidStatus) { vidStatus.style.display = "none"; vidStatus.innerHTML = ""; }
 
     activeTags = ["Branding", "Social Media"];
+    activeServiceItems = [
+      { id: "svc-1", label: "Branding", visible: true },
+      { id: "svc-2", label: "Social Media", visible: true }
+    ];
+    activeOverviewItems = [
+      { id: "ov-1", key: "challenge", title: "The Challenge", body: "", visible: true },
+      { id: "ov-2", key: "strategy", title: "The Strategy", body: "", visible: true },
+      { id: "ov-3", key: "solution", title: "The Solution", body: "", visible: true },
+      { id: "ov-4", key: "execution", title: "The Execution", body: "", visible: true },
+      { id: "ov-5", key: "results", title: "The Results", body: "", visible: true }
+    ];
+    activeMetrics = [
+      { id: "met-1", value: "+500K", label: "Social Views", visible: true },
+      { id: "met-2", value: "+60%", label: "Growth", visible: true },
+      { id: "met-3", value: "4.2x", label: "ROI", visible: true },
+      { id: "met-4", value: "100%", label: "Satisfaction", visible: true }
+    ];
+    activeBackgroundConfig = createDefaultBackgroundConfig();
+    activeBgTargetSection = "hero";
+
     activeGallery = [];
     activeVideos = [];
     activeGallerySections = [];
@@ -5391,6 +6173,15 @@ const __initAdminApp = () => {
     activeSectionVisibility = {};
     STANDARD_CASE_STUDY_SECTIONS.forEach(s => activeSectionVisibility[s.key] = s.defaultVisible);
     activeSectionOrder = STANDARD_CASE_STUDY_SECTIONS.map(s => s.key);
+
+    if (document.getElementById("cs-meta-vis-client")) document.getElementById("cs-meta-vis-client").checked = true;
+    if (document.getElementById("cs-meta-vis-industry")) document.getElementById("cs-meta-vis-industry").checked = true;
+    if (document.getElementById("cs-meta-vis-year")) document.getElementById("cs-meta-vis-year").checked = true;
+    if (document.getElementById("cs-meta-vis-date")) document.getElementById("cs-meta-vis-date").checked = true;
+    if (document.getElementById("cs-about-show-story")) document.getElementById("cs-about-show-story").checked = true;
+    if (document.getElementById("cs-about-show-goals")) document.getElementById("cs-about-show-goals").checked = true;
+    if (document.getElementById("cs-testimonial-visible")) document.getElementById("cs-testimonial-visible").checked = true;
+    if (document.getElementById("cs-conclusion-visible")) document.getElementById("cs-conclusion-visible").checked = true;
 
     if (csId) {
       const list = await getFreshBetroCaseStudies();
@@ -5402,8 +6193,38 @@ const __initAdminApp = () => {
         document.getElementById("cs-category").value = cs.category || "";
         document.getElementById("cs-industry").value = cs.industry || "";
         document.getElementById("cs-client-name").value = cs.clientName || "";
-        if (document.getElementById("cs-year")) document.getElementById("cs-year").value = cs.year || "2024 - 2025";
+        if (document.getElementById("cs-year")) document.getElementById("cs-year").value = cs.year || "";
+        if (document.getElementById("cs-date")) document.getElementById("cs-date").value = cs.date || "";
         document.getElementById("cs-status").value = cs.status || "published";
+
+        if (cs.metaVisibility && typeof cs.metaVisibility === "object") {
+          if (document.getElementById("cs-meta-vis-client")) document.getElementById("cs-meta-vis-client").checked = cs.metaVisibility.client !== false;
+          if (document.getElementById("cs-meta-vis-industry")) document.getElementById("cs-meta-vis-industry").checked = cs.metaVisibility.industry !== false;
+          if (document.getElementById("cs-meta-vis-year")) document.getElementById("cs-meta-vis-year").checked = cs.metaVisibility.year !== false;
+          if (document.getElementById("cs-meta-vis-date")) document.getElementById("cs-meta-vis-date").checked = cs.metaVisibility.date !== false;
+        }
+
+        const sc = cs.sectionContent || {};
+        if (document.getElementById("cs-hero-eyebrow")) document.getElementById("cs-hero-eyebrow").value = sc.heroEyebrow || "";
+        if (document.getElementById("cs-hero-cta")) document.getElementById("cs-hero-cta").value = sc.heroCta || "";
+        if (document.getElementById("cs-about-sub")) document.getElementById("cs-about-sub").value = sc.aboutSub || "";
+        if (document.getElementById("cs-about-title")) document.getElementById("cs-about-title").value = sc.aboutTitle || "";
+        if (document.getElementById("cs-about-story-title")) document.getElementById("cs-about-story-title").value = sc.aboutStoryTitle || "";
+        if (document.getElementById("cs-about-show-story")) document.getElementById("cs-about-show-story").checked = sc.aboutShowStory !== false;
+        if (document.getElementById("cs-about-goals-title")) document.getElementById("cs-about-goals-title").value = sc.aboutGoalsTitle || "";
+        if (document.getElementById("cs-about-show-goals")) document.getElementById("cs-about-show-goals").checked = sc.aboutShowGoals !== false;
+        if (document.getElementById("cs-services-sub")) document.getElementById("cs-services-sub").value = sc.servicesSub || "";
+        if (document.getElementById("cs-services-title")) document.getElementById("cs-services-title").value = sc.servicesTitle || "";
+        if (document.getElementById("cs-overview-sub")) document.getElementById("cs-overview-sub").value = sc.overviewSub || "";
+        if (document.getElementById("cs-overview-title")) document.getElementById("cs-overview-title").value = sc.overviewTitle || "";
+        if (document.getElementById("cs-showcase-sub")) document.getElementById("cs-showcase-sub").value = sc.showcaseSub || "";
+        if (document.getElementById("cs-showcase-title")) document.getElementById("cs-showcase-title").value = sc.showcaseTitle || "";
+        if (document.getElementById("cs-video-sub")) document.getElementById("cs-video-sub").value = sc.videoSub || "";
+        if (document.getElementById("cs-video-title")) document.getElementById("cs-video-title").value = sc.videoTitle || "";
+        if (document.getElementById("cs-results-sub")) document.getElementById("cs-results-sub").value = sc.resultsSub || "";
+        if (document.getElementById("cs-results-title")) document.getElementById("cs-results-title").value = sc.resultsTitle || "";
+        if (document.getElementById("cs-testimonial-title")) document.getElementById("cs-testimonial-title").value = sc.testimonialTitle || "";
+        if (document.getElementById("cs-conclusion-visible")) document.getElementById("cs-conclusion-visible").checked = sc.conclusionVisible !== false;
 
         document.getElementById("cs-logo-url").value = cs.companyLogo || "";
         document.getElementById("cs-hero-url").value = cs.heroImage || "";
@@ -5411,6 +6232,9 @@ const __initAdminApp = () => {
         // Section visibility & ordering loading
         if (cs.sectionVisibility && typeof cs.sectionVisibility === "object") {
           activeSectionVisibility = { ...cs.sectionVisibility };
+        }
+        if (document.getElementById("cs-testimonial-visible")) {
+          document.getElementById("cs-testimonial-visible").checked = activeSectionVisibility.client_testimonial !== false;
         }
         if (Array.isArray(cs.sectionOrder) && cs.sectionOrder.length > 0) {
           activeSectionOrder = [...cs.sectionOrder];
@@ -5477,30 +6301,64 @@ const __initAdminApp = () => {
         document.getElementById("cs-brand-story").value = cs.brandStory || cs.fullDescription || "";
         document.getElementById("cs-brand-goals").value = cs.brandGoals || cs.projectObjective || "";
 
-        if (cs.overview) {
-          document.getElementById("cs-overview-challenge").value = cs.overview.challenge || "";
-          document.getElementById("cs-overview-strategy").value = cs.overview.strategy || "";
-          document.getElementById("cs-overview-solution").value = cs.overview.solution || "";
-          document.getElementById("cs-overview-execution").value = cs.overview.execution || "";
-          document.getElementById("cs-overview-results").value = cs.overview.results || "";
+        if (Array.isArray(cs.overviewItems)) {
+          activeOverviewItems = cs.overviewItems.map((it, idx) => ({
+            id: it.id || `ov-${idx + 1}`,
+            key: it.key || `custom_${idx + 1}`,
+            title: it.title || "",
+            body: it.body || "",
+            visible: it.visible !== false
+          }));
+        } else {
+          const ov = cs.overview || {};
+          activeOverviewItems = [
+            { id: "ov-1", key: "challenge", title: "The Challenge", body: ov.challenge || "", visible: true },
+            { id: "ov-2", key: "strategy", title: "The Strategy", body: ov.strategy || "", visible: true },
+            { id: "ov-3", key: "solution", title: "The Solution", body: ov.solution || "", visible: true },
+            { id: "ov-4", key: "execution", title: "The Execution", body: ov.execution || "", visible: true },
+            { id: "ov-5", key: "results", title: "The Results", body: ov.results || "", visible: true }
+          ];
+        }
+
+        if (Array.isArray(cs.resultsMetrics)) {
+          activeMetrics = cs.resultsMetrics.map((m, idx) => ({
+            id: m.id || `met-${idx + 1}`,
+            value: m.value || "",
+            label: m.label || "",
+            visible: m.visible !== false
+          }));
+        } else {
+          const r = cs.results || {};
+          activeMetrics = [
+            { id: "met-1", value: r.stat1Num || "", label: r.stat1Label || "", visible: !!(r.stat1Num || r.stat1Label) },
+            { id: "met-2", value: r.stat2Num || "", label: r.stat2Label || "", visible: !!(r.stat2Num || r.stat2Label) },
+            { id: "met-3", value: r.stat3Num || "", label: r.stat3Label || "", visible: !!(r.stat3Num || r.stat3Label) },
+            { id: "met-4", value: r.stat4Num || "", label: r.stat4Label || "", visible: !!(r.stat4Num || r.stat4Label) }
+          ].filter(m => m.value || m.label);
         }
 
         if (cs.results) {
-          document.getElementById("cs-stat1-num").value = cs.results.stat1Num || "";
-          document.getElementById("cs-stat1-label").value = cs.results.stat1Label || "";
-          document.getElementById("cs-stat2-num").value = cs.results.stat2Num || "";
-          document.getElementById("cs-stat2-label").value = cs.results.stat2Label || "";
-          document.getElementById("cs-stat3-num").value = cs.results.stat3Num || "";
-          document.getElementById("cs-stat3-label").value = cs.results.stat3Label || "";
-          document.getElementById("cs-stat4-num").value = cs.results.stat4Num || "";
-          document.getElementById("cs-stat4-label").value = cs.results.stat4Label || "";
-
           document.getElementById("cs-feedback-quote").value = cs.results.feedbackQuote || "";
           document.getElementById("cs-feedback-author").value = cs.results.feedbackAuthor || "";
           document.getElementById("cs-feedback-role").value = cs.results.feedbackRole || "";
         }
 
-        if (Array.isArray(cs.services)) activeTags = [...cs.services];
+        if (Array.isArray(cs.serviceItems) && cs.serviceItems.length > 0) {
+          activeServiceItems = cs.serviceItems.map((s, idx) => ({
+            id: s.id || `svc-${idx + 1}`,
+            label: typeof s === "string" ? s : (s.label || ""),
+            visible: typeof s === "string" ? true : (s.visible !== false)
+          })).filter(s => s.label);
+          activeTags = activeServiceItems.filter(s => s.visible !== false).map(s => s.label);
+        } else if (Array.isArray(cs.services)) {
+          activeTags = [...cs.services];
+          activeServiceItems = cs.services.map((s, idx) => ({ id: `svc-${idx + 1}`, label: String(s), visible: true }));
+        } else {
+          activeTags = [];
+          activeServiceItems = [];
+        }
+
+        activeBackgroundConfig = normalizeBackgroundConfig(cs.backgroundConfig);
 
         // Load media using structured assets as single source of truth
         if (Array.isArray(cs.media?.assets) && cs.media.assets.length > 0) {
@@ -5542,11 +6400,14 @@ const __initAdminApp = () => {
     }
 
     renderTagsList();
+    renderOverviewItems();
+    renderMetricsList();
     renderShowcaseGallery();
     renderVideosList();
     renderGallerySections();
     renderBlocksContainer();
     renderSectionVisibilityTab();
+    renderBackgroundsTab();
     updateLivePreview();
     setEditorSaved();
 
